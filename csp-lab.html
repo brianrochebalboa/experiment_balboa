@@ -1,0 +1,314 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CSP Lab test page | Experiment Balboa</title>
+
+<!-- =====================================================================
+     CSP LAB TEST PAGE
+     Used by the "Content Security Policy" tab in index.html. Not a nav page.
+
+     GitHub Pages can't send HTTP headers, so this page applies the policy
+     under test as a <meta http-equiv="Content-Security-Policy"> tag, as
+     its very first step, then loads Pendo and checks what still works.
+
+       csp-lab.html?col=2&run=5&preset=strict#p=<url-encoded policy>
+
+     - The policy comes from the URL hash (#p=...). No hash = no CSP.
+     - Any 'nonce-...' value in the policy is replaced with a fresh nonce.
+     - This page's own code runs with that nonce. It's only added to
+       directives that don't already allow 'unsafe-inline' (a nonce would
+       switch 'unsafe-inline' off and skew the results).
+     - Results go to the parent tab with postMessage. Open the page on its
+       own to see the CSP errors in DevTools.
+     ===================================================================== -->
+<script>
+(function(){
+  const params = new URLSearchParams(location.search);
+  const hash = new URLSearchParams(location.hash.slice(1));
+  const raw = (hash.get('p') || '').replace(/^\s*content-security-policy\s*:/i, '').replace(/\s+/g, ' ').trim();
+
+  const bytes = new Uint8Array(16); crypto.getRandomValues(bytes);
+  const nonce = btoa(String.fromCharCode.apply(null, bytes)).replace(/[^A-Za-z0-9]/g, '');
+
+  // parse "a b c; d e" into an ordered map (first occurrence wins, like browsers)
+  const map = new Map();
+  raw.split(';').map(s => s.trim()).filter(Boolean).forEach(d => {
+    const parts = d.split(/\s+/), name = parts.shift().toLowerCase();
+    if (!map.has(name)) map.set(name, parts);
+  });
+
+  // meta tags can't deliver these; browsers ignore them with a warning
+  const META_IGNORED = ['frame-ancestors', 'report-uri', 'report-to', 'sandbox'];
+  const ignored = META_IGNORED.filter(k => map.has(k));
+  ignored.forEach(k => map.delete(k));
+
+  // swap any nonce placeholder or real nonce for this page load's nonce
+  let styleNonce = false;
+  map.forEach((src, name) => {
+    map.set(name, src.map(s => {
+      if (/^'nonce-[^']*'$/i.test(s)){ if (name.indexOf('style-src') === 0) styleNonce = true; return "'nonce-" + nonce + "'"; }
+      return s;
+    }));
+  });
+
+  // let this page's own nonce'd script and style run (only where 'unsafe-inline' isn't already in play)
+  const hasNonce = (src) => src.some(s => /^'nonce-/i.test(s));
+  ['script-src', 'style-src', 'script-src-elem', 'style-src-elem'].forEach(name => {
+    let src = map.get(name);
+    if (!src){
+      if (name.indexOf('-elem') > -1) return;          // only touch -elem directives the policy already has
+      if (!map.has('default-src')) return;             // unrestricted, nothing to do
+      src = map.get('default-src').slice();
+    }
+    if (!hasNonce(src) && src.indexOf("'unsafe-inline'") === -1) src.push("'nonce-" + nonce + "'");
+    map.set(name, src);
+  });
+
+  const applied = Array.from(map).map(([k, v]) => [k].concat(v).join(' ')).join('; ');
+  if (applied){
+    const meta = document.createElement('meta');
+    meta.httpEquiv = 'Content-Security-Policy';
+    meta.content = applied;
+    document.head.appendChild(meta);
+  }
+
+  window.__cspLab = {
+    col: Number(params.get('col') || 0), run: Number(params.get('run') || 0),
+    preset: params.get('preset') || 'custom', label: params.get('label') || 'Policy under test',
+    sub: params.get('sub') || '5805819337834496',
+    original: raw, applied: applied, nonce: nonce, styleNonce: styleNonce, ignored: ignored,
+    embedded: window.parent !== window, violations: []
+  };
+
+  // record every violation from here on
+  document.addEventListener('securitypolicyviolation', (e) => {
+    window.__cspLab.violations.push({ dir: e.effectiveDirective || e.violatedDirective || '', uri: e.blockedURI || '', t: Date.now() });
+  });
+
+  // load this page's CSS and harness with the nonce (copied from the text/plain blocks below)
+  document.addEventListener('DOMContentLoaded', () => {
+    const css = document.createElement('style');
+    css.nonce = nonce; css.textContent = document.getElementById('lab-css').textContent;
+    document.head.appendChild(css);
+    const js = document.createElement('script');
+    js.nonce = nonce; js.textContent = document.getElementById('lab-js').textContent;
+    document.body.appendChild(js);
+  });
+})();
+</script>
+
+<script type="text/plain" id="lab-css">
+  :root{--ink:#171717;--purple:#6D2FAE;--purple-tint:#F3EDFA;--green:#098048;--blue:#2073A5;--orange:#D07628;--red:#AA272C;--line:#E3E3E3;--muted:#555;--bg:#F7F7F7}
+  *{box-sizing:border-box}
+  body{margin:0;font-family:"Avenir Next LT Pro","Avenir Next","Avenir","Nunito Sans",system-ui,-apple-system,"Segoe UI",sans-serif;color:var(--ink);background:var(--bg);font-size:14px;line-height:1.45}
+  header{display:flex;align-items:center;gap:10px;padding:12px 16px;background:#fff;border-bottom:3px solid var(--purple)}
+  header b{color:var(--purple)}
+  header .pill{margin-left:auto}
+  main{padding:14px 16px;display:grid;gap:14px}
+  h2{margin:0 0 6px;font-size:15px}
+  .card{background:#fff;border:1px solid var(--line);border-radius:8px;padding:12px 14px}
+  pre{margin:0;white-space:pre-wrap;word-break:break-all;font:12px/1.5 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;background:var(--ink);color:#F3EDFA;border-radius:6px;padding:10px 12px}
+  ul{list-style:none;margin:0;padding:0;display:grid;gap:4px}
+  li{display:grid;grid-template-columns:22px 1fr;gap:6px}
+  .ok{color:var(--green);font-weight:700}.no{color:var(--red);font-weight:700}.unk{color:var(--orange);font-weight:700}.wait{color:var(--muted)}
+  .pill{display:inline-block;padding:2px 10px;border-radius:999px;font-size:12px;font-weight:700;background:var(--purple-tint);color:var(--purple)}
+  small{color:var(--muted)}
+  .badge{display:inline-flex;align-items:center;gap:6px;padding:8px 14px;border:2px dashed #C9B0E8;border-radius:999px;background:var(--purple-tint);color:var(--purple);font-weight:700}
+  a{color:var(--purple)}
+  .viol li{grid-template-columns:1fr;font:12px ui-monospace,Menlo,Consolas,monospace;color:var(--red);word-break:break-all}
+</script>
+
+<script type="text/plain" id="lab-js">
+(function(){
+  const L = window.__cspLab;
+  const $ = (id) => document.getElementById(id);
+  const sleep = (ms) => new Promise(r => setTimeout(r, ms));
+  const tag = Math.random().toString(36).slice(2, 8);
+  const H = {
+    cdn:'cdn.pendo.io', data:'data.pendo.io', app:'app.pendo.io', portal:'portal.pendo.io',
+    static:'pendo-io-static.storage.googleapis.com',
+    bucket:'pendo-static-' + L.sub + '.storage.googleapis.com',
+    content:'content-' + L.sub + '.static.pendo.io',
+    video:'www.youtube.com'
+  };
+  const url = (host, ext) => 'https://' + host + '/csp-lab-probe-' + tag + '.' + ext;
+  const hostOf = (u) => { try { return new URL(u).host; } catch(e){ return ''; } };
+  const dirIs = (v, d) => v.dir === d || v.dir.indexOf(d + '-') === 0;
+  const blockedBy = (d, test) => L.violations.some(v => dirIs(v, d) && test(v));
+  const hostBlocked = (d, host) => blockedBy(d, v => hostOf(v.uri) === host);
+
+  // ---- page shell ----
+  $('label').textContent = L.label;
+  $('policy').textContent = L.applied ? L.applied.split('; ').join(';\n') : 'No Content Security Policy. Nothing is restricted.';
+  if (L.ignored.length) $('ignored').textContent = 'Not testable in a meta tag (needs a real header): ' + L.ignored.join(', ');
+  if (!L.embedded) $('standalone').hidden = false;
+
+  // ---- 1. Pendo, same install as index.html ----
+  (function(apiKey){
+    (function(p,e,n,d,o){var v,w,x,y,z;o=p[d]=p[d]||{};o._q=o._q||[];
+    v=['initialize','identify','updateOptions','pageLoad','track','trackAgent'];for(w=0,x=v.length;w<x;++w)(function(m){
+        o[m]=o[m]||function(){o._q[m===v[0]?'unshift':'push']([m].concat([].slice.call(arguments,0)));};})(v[w]);
+        y=e.createElement(n);y.async=!0;y.src='https://cdn.pendo.io/agent/static/'+apiKey+'/pendo.js';
+        z=e.getElementsByTagName(n)[0];z.parentNode.insertBefore(y,z);})(window,document,'script','pendo');
+  })('036ed65f-4a54-4885-8ed5-5a8dcdfc2c90');
+  // Anonymous on purpose, so test frames never change the visitor signed in on the main page.
+  const opts = { visitor:{ id:'' } };
+  if (L.styleNonce) opts.inlineStyleNonce = L.nonce;   // Pendo adds this nonce to the inline styles it creates
+  window.pendo.initialize(opts);
+
+  const agentLoaded = () => !!(window.pendo && (typeof window.pendo.getVersion === 'function' || window.pendo.VERSION));
+  const sdkVersion = () => { try { return String(typeof pendo.getVersion === 'function' ? pendo.getVersion() : pendo.VERSION); } catch(e){ return ''; } };
+
+  // ---- 2. probes: try the same kind of load Pendo would make; the browser's CSP verdict decides ----
+  const fetchP = (u) => fetch(u, { mode:'no-cors', cache:'no-store' }).catch(() => {});
+  const imgP = (u) => { const i = new Image(); i.src = u; };
+  const cssP = (u) => { const l = document.createElement('link'); l.rel = 'stylesheet'; l.href = u; document.head.appendChild(l); };
+  const scriptP = (u) => { const s = document.createElement('script'); s.src = u; s.async = true; document.head.appendChild(s); };
+  const frameP = (u) => { const f = document.createElement('iframe'); f.hidden = true; f.src = u; document.body.appendChild(f); setTimeout(() => f.remove(), 4000); };
+  const fontP = (u) => { try { new FontFace('csp-lab-probe', 'url(' + u + ')').load().catch(() => {}); } catch(e){} };
+  const direct = {};
+
+  function startProbes(){
+    fetchP(url(H.data, 'json')); imgP(url(H.data, 'gif'));
+    fetchP(url(H.content, 'json')); fetchP(url(H.bucket, 'json'));
+    cssP(url(H.content, 'css')); cssP(url(H.bucket, 'css'));
+    imgP(url(H.content, 'png')); imgP(url(H.bucket, 'png'));
+    imgP('data:image/gif;base64,R0lGODlhAQABAAAAACw=');
+    // inline style, like Pendo's hover styles and RC carets (nonce only when the policy uses nonces)
+    const st = document.createElement('style');
+    if (L.styleNonce) st.nonce = L.nonce;
+    st.textContent = '.csp-lab-pseudo:hover{outline:1px solid transparent}';
+    document.head.appendChild(st);
+    // custom code blocks: inline script + eval
+    window.__cspInline = 0;
+    const s = document.createElement('script'); s.textContent = 'window.__cspInline = 1;'; document.head.appendChild(s);
+    direct.inlineScript = window.__cspInline === 1;
+    try { direct.evalOk = new Function('return 2')() === 2; } catch(e){ direct.evalOk = false; }
+    // designer
+    scriptP(url(H.app, 'js')); fetchP(url(H.app, 'json')); frameP(url(H.app, 'html'));
+    // debugger
+    scriptP(url(H.static, 'js')); fontP(url(H.cdn, 'woff2'));
+    // session replay worker
+    try {
+      const w = new Worker(URL.createObjectURL(new Blob(['postMessage(1)'], { type:'text/javascript' })));
+      w.onmessage = () => { direct.workerOk = true; w.terminate(); };
+      w.onerror = () => { direct.workerOk = false; };
+    } catch(e){ direct.workerOk = false; }
+    // listen portal + guide video
+    frameP(url(H.portal, 'html'));
+    frameP('https://' + H.video + '/embed/csp-lab-probe');
+  }
+
+  // ---- 3. verdicts ----
+  function verdicts(sdk){
+    const R = {};
+    const set = (id, ok, detail, mode) => { R[id] = { status: ok === null ? 'unknown' : (ok ? 'ok' : 'blocked'), detail: detail || '', mode: mode || 'probe' }; };
+    const missing = (list) => list.filter(x => x[1]).map(x => x[0]).join(', ');
+
+    set('sdk', sdk.status === 'ok' ? true : (sdk.status === 'blocked' ? false : null),
+        sdk.status === 'ok' ? 'Version ' + sdk.version : (sdk.status === 'blocked' ? 'script-src blocked cdn.pendo.io' : "Didn't load. Network or an ad blocker, not CSP."), 'live');
+
+    const evC = hostBlocked('connect-src', H.data), evI = hostBlocked('img-src', H.data);
+    const sent = performance.getEntriesByType('resource').some(e => hostOf(e.name) === H.data && e.name.indexOf('csp-lab-probe') === -1);
+    set('events', !evC && !evI, (evC || evI) ? missing([['connect-src', evC], ['img-src', evI]]) + ' blocked data.pendo.io' : (sent ? 'Events seen going to data.pendo.io' : ''), sent && !evC ? 'live' : 'probe');
+
+    const fC = hostBlocked('connect-src', H.content), fB = hostBlocked('connect-src', H.bucket);
+    set('guideFiles', !(fC && fB), fC && fB ? 'connect-src blocked both content hosts' : (fC || fB ? 'Allowed via ' + (fC ? 'the storage bucket' : 'content-' + L.sub) : ''));
+    const sC = hostBlocked('style-src', H.content), sB = hostBlocked('style-src', H.bucket);
+    set('guideCss', !(sC && sB), sC && sB ? 'style-src blocked both content hosts' : '');
+    const iC = hostBlocked('img-src', H.content), iB = hostBlocked('img-src', H.bucket);
+    set('guideImg', !(iC && iB), iC && iB ? 'img-src blocked both content hosts' : '');
+    const dI = blockedBy('img-src', v => v.uri === 'data' || v.uri.indexOf('data:') === 0);
+    set('badge', !dI, dI ? 'img-src blocked data:' : '');
+    const pS = L.violations.some(v => (v.dir === 'style-src' || v.dir === 'style-src-elem') && v.uri === 'inline');
+    set('inlineCss', !pS, pS ? 'style-src blocked inline styles' : (L.styleNonce ? 'Allowed with a nonce (inlineStyleNonce)' : ''));
+    const cI = !direct.inlineScript, cE = !direct.evalOk;
+    set('code', !cI && !cE, (cI || cE) ? 'script-src needs ' + missing([["'unsafe-inline'", cI], ["'unsafe-eval'", cE]]) : '');
+    const vS = hostBlocked('script-src', H.app), vC = hostBlocked('connect-src', H.app), vF = hostBlocked('frame-src', H.app) || hostBlocked('child-src', H.app);
+    set('vds', !vS && !vC && !vF, (vS || vC || vF) ? missing([['script-src', vS], ['connect-src', vC], ['frame-src', vF]]) + ' blocked app.pendo.io' : '');
+    const gS = hostBlocked('script-src', H.static), gF = hostBlocked('font-src', H.cdn);
+    set('debugger', !gS && !gF, (gS || gF) ? missing([['script-src (pendo-io-static)', gS], ['font-src (cdn.pendo.io)', gF]]) + ' blocked' : '');
+    const wB = blockedBy('worker-src', v => v.uri === 'blob' || v.uri.indexOf('blob:') === 0) || blockedBy('script-src', v => v.uri === 'blob' || v.uri.indexOf('blob:') === 0) || direct.workerOk === false;
+    set('replay', !wB, wB ? 'worker-src blocked blob:' : '');
+    const pF = hostBlocked('frame-src', H.portal) || hostBlocked('child-src', H.portal);
+    set('portal', !pF, pF ? 'frame-src blocked portal.pendo.io' : '');
+    const yF = hostBlocked('frame-src', H.video) || hostBlocked('child-src', H.video);
+    set('video', !yF, yF ? 'frame-src blocked www.youtube.com' : '');
+    return R;
+  }
+
+  const NAMES = { sdk:'Web SDK loads', events:'Analytics events reach Pendo', guideFiles:'Guide content loads', guideCss:'Guide styles and global CSS',
+    guideImg:'Guide images', badge:'Default badge icons', inlineCss:'Hover styles, RC carets, number scale', code:'Code blocks and RC integrations',
+    vds:'Visual Design Studio', debugger:'Pendo debugger', replay:'Session Replay worker', portal:'Listen ideas portal', video:'Guide videos (YouTube)' };
+
+  function render(R, sdk){
+    const ids = Object.keys(NAMES);
+    const blocked = ids.filter(id => R[id].status === 'blocked').length;
+    $('summary').textContent = (ids.length - blocked) + ' of ' + ids.length + ' Pendo features work';
+    $('results').innerHTML = ids.map(id => {
+      const r = R[id], cls = r.status === 'ok' ? 'ok' : (r.status === 'blocked' ? 'no' : 'unk');
+      const mark = r.status === 'ok' ? '✓' : (r.status === 'blocked' ? '✕' : '?');
+      return '<li><span class="' + cls + '">' + mark + '</span><span>' + NAMES[id] + (r.detail ? ' <small>' + r.detail.replace(/</g, '&lt;') + '</small>' : '') + '</span></li>';
+    }).join('');
+    const v = L.violations;
+    $('violations').innerHTML = v.length
+      ? v.slice(0, 40).map(x => '<li>' + x.dir + ' blocked ' + (x.uri || '(unknown)').replace(/</g, '&lt;') + '</li>').join('')
+      : '<li class="ok">No CSP violations</li>';
+    $('sdk').textContent = sdk.status === 'ok' ? 'Pendo ' + sdk.version : (sdk.status === 'blocked' ? 'Pendo blocked' : 'Pendo not loaded');
+  }
+
+  async function run(){
+    // wait for the SDK, or for CSP to block it
+    const t0 = Date.now(); let sdk = { status:'unknown', version:'' };
+    while (Date.now() - t0 < 9000){
+      if (agentLoaded()){ sdk = { status:'ok', version: sdkVersion() }; break; }
+      if (hostBlocked('script-src', H.cdn)){ sdk = { status:'blocked', version:'' }; break; }
+      await sleep(250);
+    }
+    if (sdk.status === 'ok'){
+      try { pendo.track('CSP Lab Ping', { policy: L.preset }); if (typeof pendo.flushNow === 'function') pendo.flushNow(); } catch(e){}
+    }
+    startProbes();
+    await sleep(2500);
+    const R = verdicts(sdk);
+    render(R, sdk);
+    const msg = { type:'csp-lab', col: L.col, run: L.run, preset: L.preset, results: R, sdkVersion: sdk.version,
+      violations: L.violations.length, ignored: L.ignored, applied: L.applied };
+    if (L.embedded) window.parent.postMessage(msg, '*');
+  }
+  run();
+})();
+</script>
+</head>
+<body>
+  <header>
+    <span>Client app under <b id="label">a policy</b></span>
+    <span class="pill" id="sdk">Loading Pendo</span>
+  </header>
+  <main>
+    <div class="card" id="standalone" hidden>
+      <h2>CSP Lab test page</h2>
+      <small>Open DevTools (Console) to see each CSP error as the browser reports it. Built for the Content Security Policy tab on <a href="index.html#csp">Experiment Balboa</a>.</small>
+    </div>
+    <div class="card">
+      <h2 id="summary">Running checks</h2>
+      <ul id="results"><li><span class="wait">…</span><span class="wait">Loading Pendo and running checks</span></li></ul>
+    </div>
+    <div class="card">
+      <h2>Guide anchor</h2>
+      <span class="badge csp-lab-pseudo" id="csp-lab-badge">Questions about this page?</span>
+    </div>
+    <div class="card">
+      <h2>Policy applied</h2>
+      <pre id="policy"></pre>
+      <small id="ignored"></small>
+    </div>
+    <div class="card">
+      <h2>What the browser blocked</h2>
+      <ul class="viol" id="violations"><li class="wait">Waiting</li></ul>
+    </div>
+  </main>
+</body>
+</html>

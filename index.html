@@ -194,7 +194,163 @@
   .modal-foot{padding:18px 26px 24px;display:flex;justify-content:space-between;align-items:center;gap:12px}
   .modal-foot .text-btn{font-size:15px}
 
-  @media (max-width:1100px){ .card-grid{grid-template-columns:1fr 1fr} .offer-grid.three{grid-template-columns:1fr 1fr} }
+  /* ---------- cookie consent: banner + preferences (site-wide or consent page only) ---------- */
+  .cc-banner{position:fixed;left:0;right:0;bottom:0;z-index:50;display:flex;align-items:center;flex-wrap:wrap;gap:16px 28px;padding:18px 32px;background:var(--white);border-top:4px solid var(--purple);box-shadow:0 -10px 30px rgba(0,0,0,.14);transform:translateY(110%);transition:transform .3s ease;visibility:hidden}
+  .cc-banner.open{transform:none;visibility:visible}
+  .cc-banner[data-source="cmp"]{border-top-color:var(--blue)}
+  .cc-banner .cc-text{flex:1 1 420px;min-width:0}
+  .cc-banner h2{margin:6px 0 2px;font-size:19px}
+  .cc-banner p{margin:0;font-size:15px;color:#333}
+  .cc-banner .cc-actions{display:flex;flex-wrap:wrap;align-items:center;gap:10px 14px}
+  .cc-source{display:inline-flex;align-items:center;gap:6px;font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;padding:2px 9px;border-radius:999px;color:var(--purple);background:var(--purple-tint);border:1px solid var(--purple-soft)}
+  .cc-banner[data-source="cmp"] .cc-source{color:var(--blue);background:#E2EEF6;border-color:#C5DCEB}
+  body.cc-open main{padding-bottom:150px}
+  body.cc-open .toast{bottom:170px}
+  .btn.blue{background:var(--blue)}
+  .btn.blue:hover{background:#185A82}
+  .btn.ghost.blue{background:#fff;color:var(--blue);box-shadow:inset 0 0 0 2px var(--blue)}
+  .btn.ghost.blue:hover{background:#E2EEF6}
+  dialog#cc-prefs{width:min(580px,calc(100% - 32px))}
+  .modal-head.cmp{background:var(--blue)}
+  .cc-row{display:flex;justify-content:space-between;align-items:flex-start;gap:16px;padding:14px 0;border-bottom:1px solid var(--line)}
+  .cc-row:last-child{border-bottom:0}
+  .cc-row strong{font-size:16px}
+  .cc-row .cc-ids{display:block;margin-top:2px;font-size:12px;color:var(--muted)}
+  .cc-row p{margin:4px 0 0;font-size:14px;color:#333}
+  .switch{position:relative;flex:0 0 46px;width:46px;height:26px;margin-top:2px}
+  .switch input,.modal-body .switch input{position:absolute;inset:0;width:100%;height:100%;margin:0;padding:0;border:0;opacity:0;cursor:pointer;z-index:1}
+  .switch input:disabled{cursor:not-allowed}
+  .switch span{position:absolute;inset:0;border-radius:999px;background:#BDBDBD;transition:background .2s}
+  .switch span::after{content:"";position:absolute;top:3px;left:3px;width:20px;height:20px;border-radius:50%;background:#fff;transition:transform .2s}
+  .switch input:checked + span{background:var(--green)}
+  .switch input:checked + span::after{transform:translateX(20px)}
+  .switch input:disabled + span{opacity:.55}
+  .switch input:focus-visible + span{outline:2px solid var(--purple);outline-offset:2px}
+
+  /* ---------- cookie consent: demo page ---------- */
+  .cc-controls{display:flex;flex-wrap:wrap;align-items:flex-end;gap:14px 28px;padding:16px 32px;background:var(--white);border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+  .cc-control{display:grid;gap:6px}
+  .cc-control > span{font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+  .seg{display:inline-flex;background:#fff;border:1px solid var(--purple-soft);border-radius:8px;overflow:hidden}
+  .seg button{border:0;background:none;padding:9px 14px;font-size:15px;color:var(--ink);cursor:pointer}
+  .seg button + button{border-left:1px solid var(--purple-soft)}
+  .seg button:hover{background:var(--purple-tint)}
+  .seg button[aria-pressed="true"]{background:var(--purple);color:#fff;font-weight:700}
+  .cc-actions-inline{margin-left:auto;display:flex;align-items:center;gap:16px}
+  .cc-callout svg{flex:0 0 20px;margin-top:2px}
+  .cc-callout{display:flex;gap:10px;align-items:flex-start;max-width:560px;margin:0 0 18px;padding:12px 14px;background:#fff;border:1px solid #F0D2B6;border-left:4px solid var(--orange);border-radius:8px;font-size:15px}
+  .cc-status-card{max-width:none}
+  .cc-status{display:grid;gap:14px;margin:0}
+  .cc-status > div{display:grid;grid-template-columns:140px 1fr;gap:10px;align-items:baseline}
+  .cc-status dt{font-size:12px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:var(--muted)}
+  .cc-status dd{margin:0;font-size:15px}
+  .cc-status small{display:block;margin-top:4px;color:var(--muted);font-size:13px}
+  .pill{display:inline-flex;align-items:center;gap:6px;padding:3px 10px;border-radius:999px;font-size:13px;font-weight:700;background:var(--bg);border:1px solid var(--line);color:var(--ink)}
+  .pill.ok{background:#E3F2EA;border-color:#BFE0CD;color:var(--green)}
+  .pill.no{background:#F7E4E5;border-color:#E8C2C4;color:var(--red)}
+  .pill.wait{background:#FBEBDD;border-color:#F0D2B6;color:#8A4A12}
+  code.tiers{font-size:13px;background:var(--purple-tint);color:var(--purple-dark);padding:2px 6px;border-radius:4px;word-break:break-all}
+  .visitor-chip.optedout .pulse{background:var(--red)}
+  .offer-grid.four{grid-template-columns:repeat(4,minmax(0,1fr))}
+  .cc-cat{background:#fff;border:1px solid var(--line);border-top:4px solid var(--line);border-radius:10px;padding:20px;box-shadow:0 1px 3px rgba(0,0,0,.06)}
+  .cc-cat.granted{border-top-color:var(--green)}
+  .cc-cat.denied{border-top-color:var(--red)}
+  .cc-cat-head{display:flex;justify-content:space-between;align-items:center;gap:10px}
+  .cc-cat h4{margin:0;font-size:18px}
+  .cc-cat .cc-ids{margin:6px 0 10px;font-size:13px;color:var(--muted)}
+  .cc-cat p{margin:0 0 12px;font-size:15px;color:#333}
+  .cc-cat dl{display:grid;grid-template-columns:1fr auto;gap:4px 10px;margin:0;padding-top:10px;border-top:1px solid var(--line);font-size:13px}
+  .cc-cat dl dt{color:var(--muted)}
+  .cc-cat dl dd{margin:0;font-weight:700}
+  .cc-cat dl dd.on{color:var(--green)}
+  .cc-cat dl dd.off{color:var(--red)}
+  .cc-two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);gap:20px;max-width:1200px;margin:28px auto 0}
+  .cc-panel{background:#fff;border:1px solid var(--line);border-radius:10px;padding:22px;box-shadow:0 1px 3px rgba(0,0,0,.06)}
+  .cc-panel h4{margin:0 0 4px;font-size:18px}
+  .cc-panel p{margin:0 0 14px;font-size:15px;color:#333}
+  .cc-panel hr{border:0;border-top:1px solid var(--line);margin:20px 0}
+  .cc-btns{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .cc-help-badge{display:inline-flex;align-items:center;gap:8px;padding:10px 16px;border:2px dashed #C9B0E8;border-radius:999px;background:var(--purple-tint);color:var(--purple);font-weight:700;cursor:pointer}
+  .cc-help-badge:focus-visible{outline:2px solid var(--purple);outline-offset:3px}
+  .cc-log-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}
+  .cc-log{list-style:none;margin:0;padding:0;display:grid;gap:8px;max-height:420px;overflow:auto;font-size:14px}
+  .cc-log li{display:grid;grid-template-columns:64px 1fr;gap:10px;padding:8px 10px;background:var(--bg);border-left:3px solid var(--line);border-radius:6px;word-break:break-word}
+  .cc-log li.empty{grid-template-columns:1fr;color:var(--muted)}
+  .cc-log li.pendo{border-left-color:var(--purple)}
+  .cc-log li.cmp{border-left-color:var(--blue)}
+  .cc-log li.ok{border-left-color:var(--green)}
+  .cc-log li.warn{border-left-color:var(--orange)}
+  .cc-log li.no{border-left-color:var(--red)}
+  .cc-log time{font-size:12px;color:var(--muted);font-variant-numeric:tabular-nums}
+  .code{max-width:1200px;margin:28px auto 0;padding:18px 20px;background:var(--ink);color:#F3EDFA;border-radius:10px;font:13px/1.6 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;white-space:pre;overflow:auto}
+  .offerings > p.cc-note{max-width:1200px;margin:10px auto 0;font-size:13px;color:var(--muted);text-align:left}
+  .cc-checklist{max-width:900px;margin:28px auto 0;padding:22px 22px 22px 46px;background:#fff;border:1px solid var(--line);border-radius:10px;display:grid;gap:12px;font-size:16px}
+  .cc-checklist code{font-size:13px;background:var(--bg);padding:1px 5px;border-radius:4px}
+
+  /* ---------- content security policy demo ---------- */
+  .sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+  .csp-context{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+  .csp-score{display:grid;gap:14px;margin:0;padding:0;list-style:none}
+  .csp-score li{display:grid;grid-template-columns:110px 1fr 64px;gap:12px;align-items:center;font-size:15px}
+  .csp-score strong{font-size:15px}
+  .csp-meter{height:12px;border-radius:999px;background:#EDEDED;overflow:hidden}
+  .csp-meter span{display:block;height:100%;width:0;border-radius:999px;background:var(--green);transition:width .4s ease}
+  .csp-meter span.mid{background:var(--orange)}
+  .csp-meter span.low{background:var(--red)}
+  .csp-score .n{text-align:right;font-weight:700;font-variant-numeric:tabular-nums}
+  .csp-steps{margin:0 0 18px;padding-left:22px;font-size:17px;color:#333;display:grid;gap:6px;max-width:560px}
+  .csp-wrap{max-width:1200px;margin:28px auto 0}
+  .csp-scroll{overflow-x:auto;background:#fff;border:1px solid var(--line);border-radius:10px;box-shadow:0 1px 3px rgba(0,0,0,.06)}
+  table.csp-matrix{width:100%;min-width:900px;border-collapse:collapse;font-size:15px;table-layout:fixed}
+  .csp-matrix th,.csp-matrix td{padding:12px 14px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+  .csp-matrix thead th{background:var(--purple-tint);vertical-align:bottom}
+  .csp-matrix thead th:first-child{width:30%}
+  .csp-colmeta .pill,.csp-colmeta a{white-space:nowrap}
+  .csp-matrix select{width:100%;font-size:15px;font-weight:700;padding:8px 10px;border:1px solid #BDBDBD;border-radius:6px;background:#fff;color:var(--ink)}
+  .csp-matrix select:focus{outline:2px solid var(--purple);outline-offset:0}
+  .csp-colmeta{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:8px;font-size:13px;font-weight:400}
+  .csp-colmeta a{color:var(--purple);font-weight:700}
+  .csp-cap strong{display:block;font-size:15px}
+  .csp-cap code{display:inline-block;margin-top:4px;font-size:12px;background:var(--bg);padding:1px 6px;border-radius:4px;font-weight:400}
+  .csp-cap small{display:block;margin-top:4px;font-size:13px;font-weight:400;color:var(--muted)}
+  .mode{display:inline-block;margin-left:8px;padding:1px 7px;border-radius:999px;font-size:10px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;vertical-align:2px}
+  .mode.live{background:#E3F2EA;color:var(--green)}
+  .mode.probe{background:#E2EEF6;color:var(--blue)}
+  .csp-cell{display:inline-flex;align-items:center;gap:6px;font-size:14px;font-weight:700;white-space:nowrap}
+  .csp-cell.ok{color:var(--green)}
+  .csp-cell.no{color:var(--red)}
+  .csp-cell.unk{color:#8A4A12}
+  .csp-cell.wait{color:var(--muted);font-weight:400}
+  .csp-matrix td small{display:block;margin-top:3px;font-size:12px;color:var(--muted);word-break:break-word}
+  .csp-matrix td.no{background:#FCF4F4}
+  .csp-matrix tfoot td,.csp-matrix tfoot th{background:var(--bg);font-weight:700;border-bottom:0}
+  .csp-legend{max-width:1200px;margin:12px auto 0;font-size:13px;color:var(--muted);text-align:left}
+  .csp-policies{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px;max-width:1200px;margin:28px auto 0}
+  .csp-policy{display:flex;flex-direction:column;background:#fff;border:1px solid var(--line);border-radius:10px;padding:20px;box-shadow:0 1px 3px rgba(0,0,0,.06)}
+  .csp-policy h4{margin:0 0 4px;font-size:18px}
+  .csp-policy p{margin:0 0 12px;font-size:15px;color:#333}
+  .csp-pre{margin:0 0 12px;padding:14px 16px;background:var(--ink);color:#F3EDFA;border-radius:8px;font:12px/1.6 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;white-space:pre-wrap;overflow-wrap:anywhere}
+  .csp-policy .btn{margin-top:auto}
+  .csp-policy .btn{align-self:flex-start}
+  .csp-paste{width:100%;min-height:140px;margin-bottom:12px;padding:12px;border:1px solid #BDBDBD;border-radius:8px;font:13px/1.5 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;color:var(--ink);resize:vertical}
+  .csp-paste:focus{outline:2px solid var(--purple);outline-offset:0;border-color:var(--purple)}
+  .csp-row-btns{display:flex;flex-wrap:wrap;align-items:center;gap:12px 18px}
+  .csp-row-btns.center{justify-content:center;margin-top:16px}
+  .csp-fix{margin-top:20px;padding-top:18px;border-top:1px solid var(--line)}
+  .csp-fix-list{margin:0 0 14px;padding-left:18px;display:grid;gap:6px;font-size:14px}
+  .csp-fix-list code,.csp-warn code{font-size:12px;background:var(--purple-tint);padding:1px 5px;border-radius:4px;overflow-wrap:anywhere}
+  .csp-warn{margin:0 0 12px;padding:10px 12px;background:#FBEBDD;border-left:4px solid var(--orange);border-radius:6px;font-size:14px}
+  .csp-fields{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:16px}
+  .csp-fields .field.wide{grid-column:1 / -1}
+  .csp-out{white-space:pre-wrap;overflow-wrap:anywhere}
+  .csp-frames{max-width:1200px;margin:24px auto 0;background:#fff;border:1px solid var(--line);border-radius:10px;padding:14px 18px}
+  .csp-frames summary{cursor:pointer;font-weight:700;font-size:16px}
+  .csp-frames-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin-top:16px}
+  .csp-frames figure{margin:0}
+  .csp-frames figcaption{font-size:13px;font-weight:700;margin-bottom:6px}
+  .csp-frames iframe{width:100%;height:440px;border:1px solid var(--line);border-radius:8px;background:var(--bg)}
+
+  @media (max-width:1100px){ .card-grid{grid-template-columns:1fr 1fr} .offer-grid.three,.offer-grid.four{grid-template-columns:1fr 1fr} .cc-two{grid-template-columns:1fr} .csp-policies,.csp-frames-grid{grid-template-columns:1fr} }
   @media (max-width:820px){
     .layout{grid-template-columns:0 1fr}
     .layout.mobile-open{grid-template-columns:240px 1fr}
@@ -215,6 +371,14 @@
     .offer-grid,.offer-grid.three{grid-template-columns:1fr}
     .cta-band{width:calc(100% - 32px)}
     .cta-choices .btn{min-width:0;width:100%}
+    .offer-grid.four{grid-template-columns:1fr}
+    .cc-banner{padding:16px}
+    .cc-controls{padding:14px 16px}
+    .cc-actions-inline{margin-left:0}
+    .cc-status > div{grid-template-columns:1fr;gap:2px}
+    .cc-btns{grid-template-columns:1fr}
+    .csp-score li{grid-template-columns:90px 1fr 54px}
+    .csp-fields{grid-template-columns:1fr}
   }
 </style>
 </head>
@@ -275,6 +439,20 @@
           <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9.5"/><path d="M15.8 8.2l-2.1 5.5-5.5 2.1 2.1-5.5z" fill="currentColor" stroke-linejoin="round"/></svg>
           Explore Balboa
           <span class="tag" title="Public page: no sign-in required">Public</span>
+        </a>
+      </li>
+      <li>
+        <a class="side-link" href="#consent" id="nav-consent" data-route="consent">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 2.5a9.5 9.5 0 1 0 9.5 9.6 3 3 0 0 1-3.6-3.4 3 3 0 0 1-3.5-3.5A3 3 0 0 1 12 2.5z" stroke-linejoin="round"/><circle cx="8.5" cy="10" r="1.2" fill="currentColor" stroke="none"/><circle cx="9.5" cy="15.5" r="1.2" fill="currentColor" stroke="none"/><circle cx="14.8" cy="14.6" r="1.2" fill="currentColor" stroke="none"/></svg>
+          Cookie Consent
+          <span class="tag" title="Demo page: cookie consent banner and Pendo consent categories">Demo</span>
+        </a>
+      </li>
+      <li>
+        <a class="side-link" href="#csp" id="nav-csp" data-route="csp" title="Content Security Policy">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M12 2.5l8 3v6c0 5-3.4 8.6-8 10-4.6-1.4-8-5-8-10v-6z"/><rect x="9" y="11" width="6" height="5" rx="1"/><path d="M10 11V9.5a2 2 0 0 1 4 0V11"/></svg>
+          CSP Lab
+          <span class="tag" title="Demo page: how Content Security Policy affects Pendo">Demo</span>
         </a>
       </li>
     </ul>
@@ -497,15 +675,326 @@
       </div>
     </div>
 
+    <!-- =========== VIEW: COOKIE CONSENT (demo) =========== -->
+    <div class="view" id="view-consent" data-view="consent" hidden>
+
+      <!-- Presenter controls: change these live during a demo -->
+      <div class="cc-controls" id="cc-controls" role="region" aria-label="Demo controls">
+        <div class="cc-control">
+          <span id="cc-l-scope">Banner reach</span>
+          <div class="seg" data-setting="scope" role="group" aria-labelledby="cc-l-scope">
+            <button type="button" data-value="page">This page only</button><button type="button" data-value="site">Whole site</button>
+          </div>
+        </div>
+        <div class="cc-control">
+          <span id="cc-l-source">Consent source</span>
+          <div class="seg" data-setting="source" role="group" aria-labelledby="cc-l-source">
+            <button type="button" data-value="cmp">Third-party CMP</button><button type="button" data-value="client">Client's own banner</button>
+          </div>
+        </div>
+        <div class="cc-control">
+          <span id="cc-l-model">Consent model</span>
+          <div class="seg" data-setting="model" role="group" aria-labelledby="cc-l-model">
+            <button type="button" data-value="optin">Opt-in (GDPR)</button><button type="button" data-value="optout">Opt-out (US)</button>
+          </div>
+        </div>
+        <div class="cc-actions-inline">
+          <button class="btn ghost" id="cc-show-banner" type="button">Show banner</button>
+          <button class="text-btn" id="cc-reset" type="button">Reset consent</button>
+        </div>
+      </div>
+
+      <section class="x-hero" id="cc-hero" aria-label="Consent overview">
+        <div class="x-hero-grid">
+          <div>
+            <h2>Show clients how <b>consent</b> changes what Pendo collects.</h2>
+            <p class="lede">Pick a consent source above, then accept or reject cookies. The page passes the visitor's choice to Pendo as consent categories and logs every step as it happens.</p>
+            <div class="cc-callout" id="cc-setup-note">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#D07628" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9.5"/><path d="M12 7.5v5.5M12 16.5v.01"/></svg>
+              <div><strong>Pendo setup still needed.</strong> Until cookie consent is turned on for this app in Pendo, Pendo ignores these categories and keeps tracking as usual. The banner and the wiring on this page work now. <button class="text-btn" id="cc-jump-checklist" type="button">See the admin checklist</button></div>
+            </div>
+            <div class="visitor-chip" id="cc-visitor-chip" title="What Pendo sees right now">
+              <span class="pulse" aria-hidden="true"></span>
+              <span>Pendo:</span> <span class="state" id="cc-chip-state">Loading</span>
+              <code id="cc-chip-id"></code>
+            </div>
+          </div>
+
+          <div class="lead-card cc-status-card" role="region" aria-label="What Pendo receives" aria-live="polite">
+            <p class="lead-label">What Pendo receives right now</p>
+            <dl class="cc-status">
+              <div><dt>Consent</dt><dd id="cc-st-consent"></dd></div>
+              <div><dt>Categories sent</dt><dd id="cc-st-tiers"></dd></div>
+              <div><dt>Pendo treats visitor as</dt><dd id="cc-st-pendo"></dd></div>
+              <div><dt>Pendo SDK</dt><dd id="cc-st-sdk"></dd></div>
+              <div><dt>Banner reach</dt><dd id="cc-st-reach"></dd></div>
+            </dl>
+          </div>
+        </div>
+
+        <div class="hero-art" aria-hidden="true">
+          <svg viewBox="0 0 1440 120" preserveAspectRatio="none">
+            <path d="M0 80 L200 50 L380 78 L560 30 L760 70 L940 40 L1120 72 L1300 46 L1440 64 V120 H0 Z" fill="#E4D6F4"/>
+            <path d="M0 100 L240 84 L470 104 L700 86 L930 104 L1180 88 L1440 100 V120 H0 Z" fill="#D9C6EF"/>
+          </svg>
+        </div>
+      </section>
+
+      <section class="offerings" id="cc-categories-section">
+        <h3>Pendo consent categories</h3>
+        <p>Pendo starts every web app with these four. The visitor's choice turns each one on or off. A green bar means Pendo gets that category right now.</p>
+        <div class="offer-grid four" id="cc-categories"></div>
+      </section>
+
+      <section class="offerings" id="cc-try">
+        <h3>Try it</h3>
+        <p>Make a choice, then send a test event. The log shows what the banner did, what reached Pendo, and what Pendo does with it.</p>
+        <div class="cc-two">
+          <div class="cc-panel" id="cc-scenarios">
+            <h4>Consent choices</h4>
+            <p>These do the same thing as the banner buttons, through whichever consent source is selected.</p>
+            <div class="cc-btns">
+              <button class="btn" id="cc-do-accept" type="button">Accept all</button>
+              <button class="btn ghost" id="cc-do-reject" type="button">Reject all</button>
+              <button class="btn ghost" id="cc-do-custom" type="button">Customize</button>
+              <button class="btn ghost" id="cc-do-withdraw" type="button">Withdraw consent</button>
+            </div>
+            <hr>
+            <h4>Test tracking</h4>
+            <p>Sends a track event. When the visitor is opted out, Pendo doesn't record it.</p>
+            <button class="btn ghost" id="cc-test-track" type="button">Send test track event</button>
+            <hr>
+            <h4>Guides for opted-out visitors</h4>
+            <p>Anchor a Badge or Target Element guide here. With opted-out delivery turned on in Pendo, it still shows after the visitor rejects cookies.</p>
+            <span class="cc-help-badge" id="consent-help-badge" role="button" tabindex="0">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9.5"/><path d="M9.3 9.2a2.8 2.8 0 0 1 5.4 1c0 1.9-2.7 2.4-2.7 4.1M12 17.5v.01"/></svg>
+              Questions about cookies?
+            </span>
+          </div>
+          <div class="cc-panel">
+            <div class="cc-log-head"><h4>Event log</h4><button class="text-btn" id="cc-log-clear" type="button">Clear</button></div>
+            <ul class="cc-log" id="cc-log" aria-live="polite"></ul>
+          </div>
+        </div>
+      </section>
+
+      <section class="offerings" id="cc-code-section">
+        <h3>How the wiring works</h3>
+        <p id="cc-code-lede"></p>
+        <pre class="code" id="cc-code"></pre>
+        <p class="cc-note">Check the <code>updateCookieConsentTiers</code> signature in Pendo's Web SDK docs before handing this to a client. If the method isn't available, this page saves the choice and asks for a reload, so <code>initialize()</code> picks it up.</p>
+      </section>
+
+      <section class="offerings" id="cc-checklist-section">
+        <h3>Pendo admin checklist</h3>
+        <p>A subscription admin, or someone with the Edit cookie consent settings permission, does these once per app.</p>
+        <ol class="cc-checklist">
+          <li><strong>Turn on cookie consent</strong> for the Experiment Balboa app and save.</li>
+          <li><strong>Keep the default category IDs</strong> (<code>strictlyNecessary</code>, <code>functional</code>, <code>performance</code>, <code>targeting</code>). The IDs in the install script have to match exactly.</li>
+          <li><strong>Set Strictly necessary to Don't track visitors</strong> and leave the other three tracking.</li>
+          <li><strong>Turn on Content for untracked visitors</strong> in Subscription settings, Applications, Cookies and data privacy. This needs Guides Pro and Web SDK 2.325.0 or later.</li>
+          <li><strong>Build one test guide</strong>: segment Everyone, no goal, Badge or Target Element on <code>#consent-help-badge</code>, with Deliver guide to visitors opted out of tracking turned on.</li>
+        </ol>
+      </section>
+
+      <div class="fine-print">
+        <p><strong>About the simulated CMP.</strong> The third-party option copies a common CMP JavaScript interface (<code>OnetrustActiveGroups</code> and <code>OptanonWrapper()</code>) so the mapping code is realistic. No vendor script loads. Choices are saved in this browser's localStorage as <code>eb-consent</code> and <code>eb-consent-settings</code>.</p>
+      </div>
+    </div>
+
+    <!-- =========== VIEW: CONTENT SECURITY POLICY (demo) =========== -->
+    <!-- Each matrix column loads csp-lab.html in an iframe. That page applies the policy as a
+         <meta> CSP tag, loads Pendo, and reports back which Pendo features still work. -->
+    <div class="view" id="view-csp" data-view="csp" hidden>
+
+      <div class="cc-controls" role="region" aria-label="Demo controls">
+        <div class="csp-context">
+          <span class="pill">Balboa Partner Sub</span>
+          <span class="pill">US region</span>
+          <span class="pill">Web SDK: Stable, Standards delivery</span>
+        </div>
+        <div class="cc-actions-inline">
+          <button class="btn" id="csp-rerun" type="button">Re-run all tests</button>
+          <button class="text-btn" id="csp-reset-cols" type="button">Reset columns</button>
+        </div>
+      </div>
+
+      <section class="x-hero" id="csp-hero" aria-label="CSP overview">
+        <div class="x-hero-grid">
+          <div>
+            <h2>See what a <b>Content Security Policy</b> lets Pendo do.</h2>
+            <p class="lede">A Content Security Policy tells the browser which sites a page may load code, styles, images and data from. Anything Pendo needs that isn't on the list gets blocked.</p>
+            <ol class="csp-steps">
+              <li>Each column runs Pendo under a different policy, live in this browser.</li>
+              <li>Change a column to compare, or paste a client's policy to test it.</li>
+              <li>Copy a Pendo-ready policy for the features the client uses.</li>
+            </ol>
+          </div>
+          <div class="lead-card cc-status-card" role="region" aria-label="Score by policy" aria-live="polite">
+            <p class="lead-label">Pendo features that work</p>
+            <ul class="csp-score" id="csp-score"></ul>
+          </div>
+        </div>
+        <div class="hero-art" aria-hidden="true">
+          <svg viewBox="0 0 1440 120" preserveAspectRatio="none">
+            <path d="M0 80 L200 50 L380 78 L560 30 L760 70 L940 40 L1120 72 L1300 46 L1440 64 V120 H0 Z" fill="#E4D6F4"/>
+            <path d="M0 100 L240 84 L470 104 L700 86 L930 104 L1180 88 L1440 100 V120 H0 Z" fill="#D9C6EF"/>
+          </svg>
+        </div>
+      </section>
+
+      <section class="offerings" id="csp-matrix-section">
+        <h3>Pendo features under each policy</h3>
+        <p>Pick a policy for any column. Each one reloads its test page and checks again.</p>
+        <div class="csp-wrap">
+          <div class="csp-scroll"><table class="csp-matrix" id="csp-matrix"></table></div>
+          <p class="csp-legend"><strong>✓ Works</strong> · <strong>✕ Blocked</strong> by the policy · <strong>?</strong> didn't load for another reason, like an ad blocker. <span class="mode live">Live</span> real Pendo traffic. <span class="mode probe">Probe</span> the same kind of request Pendo makes; the browser's CSP verdict decides.</p>
+        </div>
+      </section>
+
+      <section class="offerings" id="csp-policies-section">
+        <h3>The policies under test</h3>
+        <p>The exact policy each column applies, ready to copy.</p>
+        <div class="csp-policies" id="csp-policies"></div>
+      </section>
+
+      <section class="offerings" id="csp-check-section">
+        <h3>Check a client's policy</h3>
+        <p>Paste the client's Content-Security-Policy header to see what it blocks and what to add.</p>
+        <div class="cc-two">
+          <div class="cc-panel">
+            <h4>Client's policy</h4>
+            <p>In Chrome DevTools, open the Network tab, click the page request, and copy the header from Response Headers. It stays in this browser and is never sent to Pendo.</p>
+            <label class="sr-only" for="csp-paste">Client's Content-Security-Policy</label>
+            <textarea class="csp-paste" id="csp-paste" spellcheck="false" placeholder="Content-Security-Policy: default-src 'self'; script-src 'self' ..."></textarea>
+            <div class="csp-row-btns">
+              <button class="btn" id="csp-test-client" type="button">Test in column 4</button>
+              <button class="text-btn" id="csp-sample" type="button">Use a sample policy</button>
+            </div>
+            <div class="csp-fix" id="csp-fix" hidden>
+              <h4>What to add for the features selected</h4>
+              <div id="csp-warns"></div>
+              <ul class="csp-fix-list" id="csp-fix-list"></ul>
+              <h4>Updated policy</h4>
+              <pre class="csp-pre" id="csp-fixed"></pre>
+              <button class="btn ghost" id="csp-copy-fixed" type="button">Copy updated policy</button>
+            </div>
+          </div>
+          <div class="cc-panel">
+            <h4>Pendo features the client uses</h4>
+            <p>Analytics and the Web SDK are always included. These choices drive the fix list and the builder below.</p>
+            <div id="csp-features"></div>
+            <div class="csp-fields">
+              <div class="field">
+                <label for="csp-region">Pendo region</label>
+                <select id="csp-region">
+                  <option value="us">US</option><option value="us1">US1</option><option value="eu">EU</option><option value="jpn">Japan</option><option value="au">Australia</option>
+                </select>
+              </div>
+              <div class="field">
+                <label for="csp-styles">Pendo's inline styles</label>
+                <select id="csp-styles">
+                  <option value="nonce">Nonce (inlineStyleNonce)</option>
+                  <option value="unsafe">'unsafe-inline'</option>
+                </select>
+              </div>
+              <div class="field wide">
+                <label for="csp-sub">Subscription ID</label>
+                <input id="csp-sub" inputmode="numeric" autocomplete="off">
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="offerings" id="csp-build-section">
+        <h3>Pendo-ready policy for these features</h3>
+        <p>Starts from <code>default-src 'self'</code> and adds only what the selected features need. Add the client's own sources before using it.</p>
+        <pre class="code csp-out" id="csp-built"></pre>
+        <div class="csp-row-btns center">
+          <button class="btn" id="csp-copy-built" type="button">Copy policy</button>
+          <button class="btn ghost" id="csp-test-built" type="button">Test in column 4</button>
+        </div>
+        <p class="cc-note" id="csp-built-note"></p>
+      </section>
+
+      <section class="offerings" id="csp-talk">
+        <h3>Talking points</h3>
+        <p>How to frame the trade-off for a client.</p>
+        <div class="offer-grid three">
+          <div class="cc-cat granted">
+            <div class="cc-cat-head"><h4>Broad policy</h4><span class="pill ok">Every feature</span></div>
+            <p>Analytics, guides, Session Replay, code blocks, Resource Center integrations and the Visual Design Studio all work.</p>
+            <p><strong>Trade-off:</strong> it allows <code>'unsafe-inline'</code> and <code>'unsafe-eval'</code>, which many security teams won't approve.</p>
+          </div>
+          <div class="cc-cat">
+            <div class="cc-cat-head"><h4>Strict policy</h4><span class="pill wait">Core features</span></div>
+            <p>Analytics, guides and Session Replay still work. Pendo's inline styles use a nonce passed as <code>inlineStyleNonce</code>.</p>
+            <p><strong>Trade-off:</strong> no custom code in guides, no Resource Center integrations, and no building guides in the live app. Preview code blocks from the guide details page or a staging site instead.</p>
+          </div>
+          <div class="cc-cat">
+            <div class="cc-cat-head"><h4>Ask the security team</h4><span class="pill">Before kickoff</span></div>
+            <p>Do you send a CSP header today, and can we see it? Do you use nonces? Which Pendo region are you on? Will you use guides, Session Replay, code blocks or video in guides?</p>
+          </div>
+        </div>
+      </section>
+
+      <section class="offerings" id="csp-frames-section">
+        <h3>The test pages</h3>
+        <p>Each column runs in its own page. Open one in a new tab to show the client the CSP errors in DevTools.</p>
+        <details class="csp-frames">
+          <summary>Show the four test pages</summary>
+          <div class="csp-frames-grid" id="csp-frames"></div>
+        </details>
+      </section>
+
+      <div class="fine-print">
+        <p><strong>How the tests work.</strong> GitHub Pages can't send HTTP headers, so each test page applies its policy as a <code>&lt;meta&gt;</code> tag. Meta tags can't carry <code>frame-ancestors</code>, <code>report-uri</code>, <code>report-to</code> or <code>sandbox</code>, so check those on the client's real site. A probe shows whether the browser allows the request, not whether Pendo's server answers it.</p>
+        <p><strong>About this subscription.</strong> Apps created before October 1, 2025 load guide content from <code>pendo-static-5805819337834496.storage.googleapis.com</code>; newer ones use <code>content-5805819337834496.static.pendo.io</code>. The presets allow both. This app uses Standards delivery, so <code>data.pendo.io</code> isn't needed in <code>script-src</code> (JSONP delivery would need it).</p>
+        <p>Test pages run Pendo as anonymous visitors and send a <code>CSP Lab Ping</code> track event. Find them in Pendo by the page URL <code>csp-lab.html</code>.</p>
+      </div>
+    </div>
+
     <footer>
       <p>© 2026 Balboa. All rights reserved.</p>
       <p><a href="#privacy" id="privacy-link">Privacy</a> and <a href="#terms" id="terms-link">Terms</a></p>
+      <p id="cc-footer" hidden><button class="text-btn" id="cc-footer-link" type="button">Cookie settings</button></p>
       <p class="note">Experiment Balboa is a Balboa training sandbox for Pendo track events. Not a real product.</p>
     </footer>
   </main>
 </div>
 
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<!-- ===================== COOKIE CONSENT BANNER (copy and colors switch with the consent source) ===================== -->
+<div class="cc-banner" id="cc-banner" role="region" aria-label="Cookie consent" aria-hidden="true">
+  <div class="cc-text">
+    <span class="cc-source" id="cc-banner-badge"></span>
+    <h2 id="cc-banner-title"></h2>
+    <p id="cc-banner-body"></p>
+  </div>
+  <div class="cc-actions">
+    <button type="button" class="text-btn" id="cc-manage"></button>
+    <button type="button" class="btn ghost" id="cc-reject"></button>
+    <button type="button" class="btn" id="cc-accept"></button>
+  </div>
+</div>
+
+<!-- ===================== COOKIE PREFERENCES MODAL ===================== -->
+<dialog id="cc-prefs" aria-labelledby="cc-prefs-title">
+  <div class="modal-head" id="cc-prefs-head">
+    <h2 id="cc-prefs-title">Cookie settings</h2>
+    <p id="cc-prefs-sub"></p>
+  </div>
+  <div class="modal-body"><div id="cc-prefs-list"></div></div>
+  <div class="modal-foot">
+    <button class="text-btn" id="cc-prefs-reject" type="button">Reject all</button>
+    <div style="display:flex;gap:10px;flex-wrap:wrap">
+      <button class="btn ghost" id="cc-prefs-accept" type="button">Accept all</button>
+      <button class="btn" id="cc-prefs-save" type="button">Save choices</button>
+    </div>
+  </div>
+</dialog>
 
 <!-- ===================== SIGN-IN MODAL ===================== -->
 <dialog id="signin">
@@ -701,6 +1190,7 @@
     if (bytes > 500) console.warn('[track] "' + name + '" properties are ' + bytes + ' bytes. Pendo may reject this ("event properties JSON too large").');
     if (window.pendo && typeof window.pendo.track === 'function') window.pendo.track(name, props);
     else console.warn('[track] Pendo is not loaded.');
+    if (typeof window.ccObserveTrack === 'function') window.ccObserveTrack(name);   // Cookie Consent page event log
   };
 
   function fillSelect(sel, items, value){
@@ -735,9 +1225,17 @@
     if (!window.pendo) return;
     if (!pendoStarted){
       const opts = user ? pendoIdentity() : { visitor:{ id:'' } };
-      opts.events = { ready: updateVisitorChip };
+      // Cookie consent: pass the Pendo category IDs this visitor allows (see the Cookie Consent page).
+      // Pendo ignores these until cookie consent is turned on for the app in Pendo.
+      const tiers = ccEffectiveTiers();
+      opts.cookieConsentTiers = tiers;
+      opts.doNotTrackGuides = true;   // opted-out visitors can still get guides set up for them (SDK 2.325.0+)
+      opts.events = { ready: () => { updateVisitorChip(); ccOnPendoReady(); } };
       window.pendo.initialize(opts);
       pendoStarted = true;
+      ccAppliedKey = tiers.join(',');
+      ccLog('pendo', 'pendo.initialize() with cookieConsentTiers ' + JSON.stringify(tiers) + ' and doNotTrackGuides: true');
+      ccWatchPendoLoad();
     } else if (user) {
       window.pendo.identify(pendoIdentity());
     }
@@ -745,18 +1243,24 @@
   }
 
   // Shows what Pendo sees right now on the Explore page.
+  // Also drives the chip on the Cookie Consent page. "Opted out" is what Pendo does with the
+  // categories sent, assuming Strictly necessary is set to Don't track visitors in Pendo.
   function updateVisitorChip(){
-    const chip = $('visitor-chip'); if (!chip) return;
     const p = window.pendo;
     let id = '', anon = !user;
     try {
       if (p && typeof p.getVisitorId === 'function') id = p.getVisitorId() || '';
       if (p && typeof p.isAnonymousVisitor === 'function') anon = !!p.isAnonymousVisitor(id || undefined);
     } catch(e){}
-    chip.classList.toggle('anon', anon);
-    chip.classList.toggle('identified', !anon);
-    $('chip-state').textContent = anon ? 'Anonymous visitor' : 'Identified visitor';
-    $('chip-id').textContent = id || (user ? user.visitorId : 'waiting for Pendo to load');
+    const out = ccOptedOut(ccEffectiveTiers());
+    [['visitor-chip','chip-state','chip-id'], ['cc-visitor-chip','cc-chip-state','cc-chip-id']].forEach(([c, s, i]) => {
+      const chip = $(c); if (!chip) return;
+      chip.classList.toggle('optedout', out);
+      chip.classList.toggle('anon', !out && anon);
+      chip.classList.toggle('identified', !out && !anon);
+      $(s).textContent = out ? 'Opted out of tracking' : (anon ? 'Anonymous visitor' : 'Identified visitor');
+      $(i).textContent = out ? (id ? id + ' (new ID each session)' : 'new ID each session') : (id || (user ? user.visitorId : 'waiting for Pendo to load'));
+    });
   }
 
   // ---- render ----
@@ -805,7 +1309,9 @@
   // ---- routing (left nav) ----
   const ROUTES = {
     home:    { view:'view-home',    title:'Your Home',                 nav:'nav-home' },
-    explore: { view:'view-explore', title:'Explore Experiment Balboa', nav:'nav-explore' }
+    explore: { view:'view-explore', title:'Explore Experiment Balboa', nav:'nav-explore' },
+    consent: { view:'view-consent', title:'Cookie Consent',            nav:'nav-consent' },
+    csp:     { view:'view-csp',     title:'Content Security Policy',   nav:'nav-csp' }
   };
   const hashName = () => location.hash.replace('#','');
   const currentRoute = () => ROUTES[hashName()] ? hashName() : 'home';
@@ -826,6 +1332,8 @@
     $('layout').classList.remove('mobile-open');
     window.scrollTo(0, 0);
     if (name === 'explore') updateVisitorChip();
+    ccOnRoute(name);          // banner reach + Pendo categories follow the page when reach is "This page only"
+    if (name === 'csp') cspStart();   // test pages load only when the CSP tab is opened
     // Home is a signed-in page. Explore is public, so it never forces sign-in.
     if (name === 'home' && !user && !$('signin').open) openSignin();
   }
@@ -955,6 +1463,728 @@
     setTimeout(() => $('lead-zip').focus(), 400);
   }));
 
+  // =====================================================================
+  // ---- cookie consent demo: consent banner -> Pendo cookieConsentTiers ----
+  // Two consent sources, switchable live on the Cookie Consent page:
+  //   cmp    : a simulated third-party CMP. It exposes the same globals a OneTrust install does
+  //            (window.OnetrustActiveGroups and a call to window.OptanonWrapper()) so the
+  //            mapping code below is what a client would actually ship.
+  //   client : the client's own banner, which fires a custom 'eb:consent-changed' event.
+  // Either way, ccSave() hands Pendo the accepted category IDs.
+  // =====================================================================
+  const CC_CATEGORIES = [
+    { id:'strictlyNecessary', name:'Strictly necessary', group:'C0001', locked:true,
+      body:'Needed for the site to work, like sign-in and security. Always on.',
+      setup:{ 'Visitor tracking':false, 'Analytics':false, 'Guides':true, 'Session Replay':false } },
+    { id:'performance', name:'Performance', group:'C0002',
+      body:'Measures how the site is used so the team can improve it.',
+      setup:{ 'Visitor tracking':true, 'Analytics':true, 'Guides':true, 'Session Replay':false } },
+    { id:'functional', name:'Functional', group:'C0003',
+      body:'Remembers choices, like guide progress and dismissals.',
+      setup:{ 'Visitor tracking':true, 'Analytics':true, 'Guides':true, 'Session Replay':false } },
+    { id:'targeting', name:'Targeting', group:'C0004',
+      body:'Personalizes content and messages for the visitor.',
+      setup:{ 'Visitor tracking':true, 'Analytics':true, 'Guides':true, 'Session Replay':true } }
+  ];
+  const CC_ALL = CC_CATEGORIES.map(c => c.id);
+  const CC_KEY = 'eb-consent', CC_SETTINGS_KEY = 'eb-consent-settings';
+  const ccRead = (k) => { try { return JSON.parse(localStorage.getItem(k)); } catch(e){ return null; } };
+  const ccWrite = (k, v) => { try { if (v === null) localStorage.removeItem(k); else localStorage.setItem(k, JSON.stringify(v)); } catch(e){} };
+  const esc = (s) => String(s).replace(/[&<>"]/g, ch => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;' }[ch]));
+
+  let ccSettings = Object.assign({ scope:'page', source:'cmp', model:'optin' }, ccRead(CC_SETTINGS_KEY) || {});
+  let ccConsent = ccRead(CC_KEY);       // { tiers, action, source, model, ts } or null until the visitor chooses
+  let ccBannerForced = false;           // "Show banner" button
+  let ccAppliedKey = null;              // categories Pendo last received, as "a,b,c"
+  let ccNeedsReload = false;
+  let ccPendoReady = false;
+  let ccLastAction = '';
+  const ccLogItems = [];
+
+  // What the visitor has agreed to. Before a choice: opt-in starts with strictly necessary only,
+  // opt-out starts with everything on.
+  function ccConsentTiers(){
+    if (ccConsent) return ccConsent.tiers.slice();
+    return ccSettings.model === 'optin' ? ['strictlyNecessary'] : CC_ALL.slice();
+  }
+  function ccInScope(){ return ccSettings.scope === 'site' || currentRoute() === 'consent'; }
+  // What Pendo gets. Outside the banner's reach, every category stays on (same as before this demo).
+  function ccEffectiveTiers(){ return ccInScope() ? ccConsentTiers() : CC_ALL.slice(); }
+  // With the suggested Pendo setup, strictly necessary alone means "Don't track visitors".
+  function ccOptedOut(tiers){ return !tiers.some(t => t !== 'strictlyNecessary'); }
+
+  const ccAgentLoaded = () => !!(window.pendo && (typeof window.pendo.getVersion === 'function' || window.pendo.VERSION));
+  function ccSdkVersion(){
+    try { const p = window.pendo; return String(typeof p.getVersion === 'function' ? p.getVersion() : (p.VERSION || '')); } catch(e){ return ''; }
+  }
+  function ccVersionAtLeast(v, min){
+    const a = (v || '').match(/\d+/g) || [], b = min.split('.');
+    for (let i = 0; i < 3; i++){ const x = +(a[i] || 0), y = +b[i]; if (x !== y) return x > y; }
+    return true;
+  }
+
+  // ---- event log ----
+  function ccLog(kind, text){
+    ccLogItems.unshift({ kind, text, time: new Date().toTimeString().slice(0, 8) });
+    if (ccLogItems.length > 50) ccLogItems.pop();
+    console.log('%c[consent] ' + text, 'color:#2073A5;font-weight:700');
+    ccRenderLog();
+  }
+  function ccRenderLog(){
+    const ul = $('cc-log'); if (!ul) return;
+    ul.innerHTML = ccLogItems.length
+      ? ccLogItems.map(i => `<li class="${i.kind}"><time>${i.time}</time><span>${esc(i.text)}</span></li>`).join('')
+      : '<li class="empty"><span>Nothing yet. Make a consent choice to see each step.</span></li>';
+  }
+  window.ccObserveTrack = function(name){
+    if (!ccInScope()) return;
+    const out = ccOptedOut(ccEffectiveTiers());
+    ccLog(out ? 'no' : 'ok', 'Track "' + name + '" ' + (out
+      ? 'sent while opted out. Pendo discards it once cookie consent is on in Pendo.'
+      : 'sent. Pendo records it.'));
+  };
+
+  // ---- Pendo hand-off ----
+  function ccApplyToPendo(reason){
+    const tiers = ccEffectiveTiers(), key = tiers.join(',');
+    if (key === ccAppliedKey) return;
+    if (!pendoStarted || !ccAgentLoaded()) return;          // applied when Pendo finishes loading
+    ccAppliedKey = key;
+    const p = window.pendo;
+    if (typeof p.updateCookieConsentTiers === 'function'){
+      try {
+        p.updateCookieConsentTiers(tiers);
+        ccLog('pendo', 'pendo.updateCookieConsentTiers(' + JSON.stringify(tiers) + ')' + (reason ? ' after ' + reason : ''));
+      } catch(e){
+        ccNeedsReload = true;
+        ccLog('no', 'updateCookieConsentTiers failed (' + e.message + '). Reload the page to apply ' + JSON.stringify(tiers) + '.');
+      }
+    } else {
+      ccNeedsReload = true;
+      ccLog('warn', 'This Pendo SDK has no updateCookieConsentTiers(). Reload the page and initialize() will pass ' + JSON.stringify(tiers) + '.');
+    }
+    updateVisitorChip(); ccRenderStatus();
+  }
+  function ccOnPendoReady(){
+    if (ccPendoReady) return;
+    ccPendoReady = true;
+    const v = ccSdkVersion();
+    ccLog('pendo', 'Pendo SDK ' + (v || '') + ' loaded' + (v && !ccVersionAtLeast(v, '2.325.0') ? '. Opted-out guide delivery needs 2.325.0 or later.' : ''));
+    ccApplyToPendo('Pendo finished loading');
+    ccRenderStatus(); updateVisitorChip();
+  }
+  function ccWatchPendoLoad(){
+    const t0 = Date.now();
+    const iv = setInterval(() => {
+      if (ccAgentLoaded()){ clearInterval(iv); ccOnPendoReady(); }
+      else if (Date.now() - t0 > 15000){
+        clearInterval(iv);
+        ccLog('warn', 'Pendo did not load (blocked or offline?). The banner still works; Pendo calls are skipped.');
+        ccRenderStatus();
+      }
+    }, 500);
+  }
+
+  // ---- saving a choice (every source ends here) ----
+  function ccSave(tiers, action){
+    tiers = CC_ALL.filter(id => id === 'strictlyNecessary' || tiers.includes(id));
+    ccConsent = { tiers, action, source: ccSettings.source, model: ccSettings.model, ts: Date.now() };
+    ccWrite(CC_KEY, ccConsent);
+    ccBannerForced = false;
+    ccLog('ok', 'Consent saved: ' + action + ' ' + JSON.stringify(tiers));
+    ccApplyToPendo('consent ' + action.toLowerCase());
+    if (typeof window.handleConsentChange === 'function') window.handleConsentChange(action, tiers, ccSettings.source, ccSettings.model);
+    ccRenderAll();
+    toast('Cookie consent: ' + action);
+  }
+
+  // ---- source 1: simulated third-party CMP ----
+  // The CMP owns the UI and sets its groups; it then calls window.OptanonWrapper().
+  const SimCmp = {
+    set(groups, action){
+      window.OnetrustActiveGroups = ',' + groups.join(',') + ',';
+      ccLastAction = action;
+      ccLog('cmp', 'CMP set OnetrustActiveGroups = "' + window.OnetrustActiveGroups + '" and called OptanonWrapper()');
+      if (typeof window.OptanonWrapper === 'function') window.OptanonWrapper();
+    }
+  };
+  // Integration code a client adds: map CMP groups to Pendo category IDs.
+  const CMP_TO_PENDO = { C0001:'strictlyNecessary', C0002:'performance', C0003:'functional', C0004:'targeting' };
+  window.OptanonWrapper = function(){
+    const groups = (window.OnetrustActiveGroups || '').split(',').filter(Boolean);
+    const tiers = groups.map(g => CMP_TO_PENDO[g]).filter(Boolean);
+    ccSave(tiers, ccLastAction || 'Updated');
+  };
+
+  // ---- source 2: the client's own banner ----
+  window.addEventListener('eb:consent-changed', (e) => ccSave(e.detail.tiers || [], e.detail.action || 'Updated'));
+
+  // User clicks (banner, preferences, page buttons) route through the selected source.
+  function ccChoose(kind, picked){
+    const tiers = kind === 'accept' ? CC_ALL.slice() : (kind === 'custom' ? picked : ['strictlyNecessary']);
+    const action = { accept:'Accepted all', reject:'Rejected all', custom:'Saved choices', withdraw:'Withdrew consent' }[kind];
+    if (ccSettings.source === 'cmp'){
+      SimCmp.set(tiers.map(id => CC_CATEGORIES.find(c => c.id === id).group), action);
+    } else {
+      ccLog('cmp', "Client banner fired 'eb:consent-changed' with " + JSON.stringify(tiers));
+      window.dispatchEvent(new CustomEvent('eb:consent-changed', { detail:{ tiers, action } }));
+    }
+  }
+  function ccReset(reason){
+    ccConsent = null; ccWrite(CC_KEY, null);
+    delete window.OnetrustActiveGroups;
+    ccBannerForced = false;
+    ccLog('info', 'Consent cleared' + (reason ? ' (' + reason + ')' : '') + '. The banner shows again.');
+    ccApplyToPendo('consent reset');
+    ccRenderAll();
+  }
+
+  // ---- rendering ----
+  const CC_COPY = {
+    cmp: { badge:'Third-party CMP (simulated)', title:'We value your privacy',
+           body:'We use cookies and similar technologies to run this site, measure how it is used, and personalize content. Choose which categories you allow.',
+           accept:'Accept all cookies', reject:'Reject all', manage:'Cookie settings' },
+    client: { badge:"Client's own banner", title:'Experiment Balboa uses cookies',
+           body:'Some are needed to run the site. Others help us improve it and show you relevant guidance. You choose which ones we use.',
+           accept:'Accept all', reject:'Reject all', manage:'Manage preferences' }
+  };
+  function ccRenderBanner(){
+    const cmp = ccSettings.source === 'cmp', copy = CC_COPY[ccSettings.source], b = $('cc-banner');
+    b.dataset.source = ccSettings.source;
+    $('cc-banner-badge').textContent = copy.badge;
+    $('cc-banner-title').textContent = copy.title;
+    $('cc-banner-body').textContent = copy.body + (ccSettings.model === 'optout' && !ccConsent ? ' Cookies stay on unless you turn them off.' : '');
+    $('cc-accept').textContent = copy.accept;
+    $('cc-reject').textContent = copy.reject;
+    $('cc-manage').textContent = copy.manage;
+    $('cc-accept').className = 'btn' + (cmp ? ' blue' : '');
+    $('cc-reject').className = 'btn ghost' + (cmp ? ' blue' : '');
+    const show = ccBannerForced || (!ccConsent && ccInScope());
+    b.classList.toggle('open', show);
+    b.setAttribute('aria-hidden', String(!show));
+    document.body.classList.toggle('cc-open', show);
+  }
+  function ccRenderControls(){
+    document.querySelectorAll('#cc-controls .seg').forEach(seg => {
+      seg.querySelectorAll('button').forEach(btn => btn.setAttribute('aria-pressed', String(ccSettings[seg.dataset.setting] === btn.dataset.value)));
+    });
+    $('cc-footer').hidden = !ccInScope();
+  }
+  function ccRenderStatus(){
+    if (!$('cc-st-consent')) return;
+    const tiers = ccEffectiveTiers(), out = ccOptedOut(tiers);
+    $('cc-st-consent').innerHTML = ccConsent
+      ? `<span class="pill ${ccOptedOut(ccConsent.tiers) ? 'no' : 'ok'}">${esc(ccConsent.action)}</span><small>${new Date(ccConsent.ts).toLocaleTimeString()} via ${ccConsent.source === 'cmp' ? 'third-party CMP' : "client's banner"}</small>`
+      : `<span class="pill wait">Not given yet</span><small>${ccSettings.model === 'optin' ? 'Opt-in: Pendo starts with strictly necessary only.' : 'Opt-out: every category is on until the visitor says no.'}</small>`;
+    $('cc-st-tiers').innerHTML = `<code class="tiers">${esc(JSON.stringify(tiers))}</code>`;
+    $('cc-st-pendo').innerHTML = (out ? '<span class="pill no">Opted out of tracking</span>' : '<span class="pill ok">Tracked visitor</span>')
+      + '<small>Once cookie consent is on in Pendo, with the suggested setup.</small>'
+      + (ccNeedsReload ? ' <button class="text-btn" id="cc-reload" type="button">Reload to apply</button>' : '');
+    const v = ccAgentLoaded() ? ccSdkVersion() : '';
+    $('cc-st-sdk').innerHTML = v
+      ? `${esc(v)} <small>${ccVersionAtLeast(v, '2.325.0') ? 'Supports guides for opted-out visitors.' : 'Guides for opted-out visitors need 2.325.0 or later.'}</small>`
+      : '<span class="pill wait">Loading</span><small>If this stays here, an ad blocker may be stopping Pendo.</small>';
+    $('cc-st-reach').textContent = ccSettings.scope === 'site' ? 'Whole site' : 'This page only';
+  }
+  function ccRenderCategories(){
+    const grid = $('cc-categories'); if (!grid) return;
+    const tiers = ccEffectiveTiers(), cmp = ccSettings.source === 'cmp';
+    grid.innerHTML = CC_CATEGORIES.map(c => {
+      const on = tiers.includes(c.id);
+      return `<div class="cc-cat ${on ? 'granted' : 'denied'}" id="cc-cat-${c.id}" data-category="${c.id}">
+        <div class="cc-cat-head"><h4>${c.name}</h4><span class="pill ${on ? 'ok' : 'no'}">${on ? 'Granted' : 'Denied'}</span></div>
+        <div class="cc-ids">${cmp ? 'CMP group ' + c.group + ' to ' : ''}Pendo ID <code>${c.id}</code></div>
+        <p>${c.body}</p>
+        <dl>${Object.keys(c.setup).map(k => `<dt>${k}</dt><dd class="${c.setup[k] ? 'on' : 'off'}">${c.setup[k] ? 'On' : 'Off'}</dd>`).join('')}</dl>
+      </div>`;
+    }).join('');
+  }
+  const CC_CODE = {
+    cmp: { lede:'With a third-party CMP, the CMP owns the banner. The client adds a small callback that maps the CMP\'s groups to Pendo category IDs.',
+      code:
+`// The CMP calls this when it loads and every time the visitor changes a choice.
+const CMP_TO_PENDO = { C0001:'strictlyNecessary', C0002:'performance', C0003:'functional', C0004:'targeting' };
+
+function pendoTiers(){
+  return (window.OnetrustActiveGroups || ',C0001,').split(',').filter(Boolean)
+    .map(group => CMP_TO_PENDO[group]).filter(Boolean);
+}
+
+let pendoStarted = false;
+window.OptanonWrapper = function(){
+  if (!pendoStarted){
+    pendo.initialize({
+      visitor: { id: '' },                // or the signed-in visitor and account
+      cookieConsentTiers: pendoTiers(),   // e.g. ["strictlyNecessary"]
+      doNotTrackGuides: true              // opted-out visitors can still get guides
+    });
+    pendoStarted = true;
+  } else {
+    pendo.updateCookieConsentTiers(pendoTiers());
+  }
+};` },
+    client: { lede:'With the client\'s own banner, the banner saves the choice and fires an event. Pendo starts with the saved choice and updates when it changes.',
+      code:
+`// 1. Start Pendo with the saved choice (strictly necessary only until the visitor decides)
+pendo.initialize({
+  visitor: { id: '' },                                        // or the signed-in visitor and account
+  cookieConsentTiers: savedTiers() || ['strictlyNecessary'],
+  doNotTrackGuides: true                                      // opted-out visitors can still get guides
+});
+
+// 2. The banner fires this when the visitor accepts, rejects or saves choices
+window.dispatchEvent(new CustomEvent('eb:consent-changed', {
+  detail: { tiers: ['strictlyNecessary', 'performance'] }
+}));
+
+// 3. Pass the new choice to Pendo
+window.addEventListener('eb:consent-changed', (e) => {
+  pendo.updateCookieConsentTiers(e.detail.tiers);
+});` }
+  };
+  function ccRenderCode(){
+    if (!$('cc-code')) return;
+    $('cc-code-lede').textContent = CC_CODE[ccSettings.source].lede;
+    $('cc-code').textContent = CC_CODE[ccSettings.source].code;
+  }
+  function ccRenderAll(){
+    ccRenderControls(); ccRenderBanner(); ccRenderStatus(); ccRenderCategories(); ccRenderCode(); ccRenderLog(); updateVisitorChip();
+  }
+
+  // ---- preferences modal ----
+  function ccOpenPrefs(){
+    const cmp = ccSettings.source === 'cmp', tiers = ccConsentTiers();
+    $('cc-prefs-head').classList.toggle('cmp', cmp);
+    $('cc-prefs-title').textContent = cmp ? 'Cookie settings' : 'Manage cookie preferences';
+    $('cc-prefs-sub').textContent = cmp ? 'Third-party CMP (simulated). Each CMP group maps to a Pendo category.' : "Client's own banner, using Pendo's category IDs.";
+    $('cc-prefs-accept').className = 'btn ghost' + (cmp ? ' blue' : '');
+    $('cc-prefs-save').className = 'btn' + (cmp ? ' blue' : '');
+    $('cc-prefs-list').innerHTML = CC_CATEGORIES.map(c => `
+      <div class="cc-row">
+        <div><strong>${c.name}</strong><span class="cc-ids">${cmp ? c.group + ' to ' : ''}${c.id}</span><p>${c.body}</p></div>
+        <span class="switch"><input type="checkbox" data-cat="${c.id}" aria-label="${c.name}" ${c.locked || tiers.includes(c.id) ? 'checked' : ''} ${c.locked ? 'disabled' : ''}><span></span></span>
+      </div>`).join('');
+    $('cc-prefs').showModal();
+  }
+  $('cc-prefs-save').addEventListener('click', () => {
+    const picked = [...document.querySelectorAll('#cc-prefs-list input:checked')].map(i => i.dataset.cat);
+    $('cc-prefs').close(); ccChoose('custom', picked);
+  });
+  $('cc-prefs-accept').addEventListener('click', () => { $('cc-prefs').close(); ccChoose('accept'); });
+  $('cc-prefs-reject').addEventListener('click', () => { $('cc-prefs').close(); ccChoose('reject'); });
+
+  // ---- banner + page buttons ----
+  $('cc-accept').addEventListener('click', () => ccChoose('accept'));
+  $('cc-reject').addEventListener('click', () => ccChoose('reject'));
+  $('cc-manage').addEventListener('click', ccOpenPrefs);
+  $('cc-footer-link').addEventListener('click', ccOpenPrefs);
+  $('cc-do-accept').addEventListener('click', () => ccChoose('accept'));
+  $('cc-do-reject').addEventListener('click', () => ccChoose('reject'));
+  $('cc-do-custom').addEventListener('click', ccOpenPrefs);
+  $('cc-do-withdraw').addEventListener('click', () => ccChoose('withdraw'));
+  $('cc-show-banner').addEventListener('click', () => { ccBannerForced = true; ccRenderBanner(); ccLog('info', 'Banner reopened'); });
+  $('cc-reset').addEventListener('click', () => ccReset());
+  $('cc-log-clear').addEventListener('click', () => { ccLogItems.length = 0; ccRenderLog(); });
+  $('cc-jump-checklist').addEventListener('click', () => $('cc-checklist-section').scrollIntoView({ behavior:'smooth' }));
+  $('cc-test-track').addEventListener('click', () => { if (typeof window.handleConsentTestEvent === 'function') window.handleConsentTestEvent(); });
+  const ccBadge = () => toast('Pendo guide target: #consent-help-badge');
+  $('consent-help-badge').addEventListener('click', ccBadge);
+  $('consent-help-badge').addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); ccBadge(); } });
+  document.addEventListener('click', e => { if (e.target.id === 'cc-reload') location.reload(); });
+
+  // ---- presenter controls (change live during a demo) ----
+  const CC_SETTING_NAMES = { scope:'Banner reach', source:'Consent source', model:'Consent model' };
+  document.querySelectorAll('#cc-controls .seg').forEach(seg => seg.addEventListener('click', (e) => {
+    const btn = e.target.closest('button[data-value]'); if (!btn) return;
+    const key = seg.dataset.setting;
+    if (ccSettings[key] === btn.dataset.value) return;
+    ccSettings[key] = btn.dataset.value;
+    ccWrite(CC_SETTINGS_KEY, ccSettings);
+    ccLog('info', CC_SETTING_NAMES[key] + ': ' + btn.textContent.trim());
+    if (key === 'scope') toast(btn.dataset.value === 'site' ? 'Banner now applies to every page' : 'Banner now applies to this page only');
+    // A new banner or consent model means a fresh choice, so the visitor sees it again.
+    if ((key === 'source' || key === 'model') && ccConsent) ccReset('new ' + CC_SETTING_NAMES[key].toLowerCase());
+    ccApplyToPendo(CC_SETTING_NAMES[key].toLowerCase() + ' change');
+    ccRenderAll();
+  }));
+
+  // Called by route() on every page change.
+  function ccOnRoute(name){
+    ccBannerForced = false;
+    ccApplyToPendo(ccSettings.scope === 'page' ? (name === 'consent' ? 'opening Cookie Consent' : 'leaving Cookie Consent') : '');
+    ccRenderAll();
+  }
+
+  // On load, put the saved choice back where a real CMP would keep it.
+  if (ccConsent && ccConsent.source === 'cmp'){
+    window.OnetrustActiveGroups = ',' + ccConsent.tiers.map(id => CC_CATEGORIES.find(c => c.id === id).group).join(',') + ',';
+  }
+  ccLog('info', ccConsent ? 'Saved consent found: ' + ccConsent.action + ' ' + JSON.stringify(ccConsent.tiers) : 'No consent saved in this browser yet');
+
+  // =====================================================================
+  // ---- Content Security Policy lab ----
+  // Each matrix column loads csp-lab.html in an iframe, with the policy in the URL hash.
+  // That page applies the policy as a <meta> CSP tag, loads Pendo, runs its checks and
+  // posts the results back here.
+  // =====================================================================
+  const CSP_SUB = '5805819337834496';   // Balboa Partner Sub
+  const CSP_SETTINGS_KEY = 'eb-csp-settings';
+
+  // Pendo hosts per region (from Pendo's CSP article). Never mix regions.
+  function cspHosts(region, sub){
+    const T = {
+      us:  ['app.pendo.io','portal.pendo.io','data.pendo.io','cdn.pendo.io','pendo-io-static','pendo-static-','static.pendo.io'],
+      us1: ['us1.app.pendo.io','us1.portal.pendo.io','us1.data.pendo.io','us1.cdn.pendo.io','pendo-us1-static','pendo-us1-static-','static.us1.pendo.io'],
+      eu:  ['app.eu.pendo.io','portal.eu.pendo.io','data.eu.pendo.io','cdn.eu.pendo.io','pendo-eu-static','pendo-eu-static-','static.eu.pendo.io'],
+      jpn: ['app.jpn.pendo.io','portal.jpn.pendo.io','data.jpn.pendo.io','cdn.jpn.pendo.io','pendo-jp-prod-static','pendo-jp-prod-static-','static.jpn.pendo.io'],
+      au:  ['app.au.pendo.io','portal.au.pendo.io','data.au.pendo.io','cdn.au.pendo.io','pendo-au-static','pendo-au-static-','static.au.pendo.io']
+    };
+    const r = T[region] || T.us;
+    return { app:r[0], portal:r[1], data:r[2], cdn:r[3], static:r[4] + '.storage.googleapis.com',
+             bucket:r[5] + sub + '.storage.googleapis.com', content:'content-' + sub + '.' + r[6] };
+  }
+  const CSP_H = cspHosts('us', CSP_SUB);
+  const CSP_G = CSP_H.bucket + ' ' + CSP_H.content;   // guide content: older bucket + newer host
+
+  const CSP_PRESETS = {
+    none:   { name:'No CSP', blurb:'Baseline. The browser restricts nothing, so every Pendo feature works.', policy:'' },
+    broad:  { name:'Broad', blurb:"Pendo's broad example plus the debugger's host. Every Pendo feature works, but 'unsafe-inline' and 'unsafe-eval' are allowed.",
+      policy: [
+        `script-src 'self' ${CSP_H.cdn} ${CSP_H.static} ${CSP_G} ${CSP_H.app} 'unsafe-inline' 'unsafe-eval'`,
+        `style-src 'self' ${CSP_G} ${CSP_H.app} 'unsafe-inline'`,
+        `img-src 'self' ${CSP_H.cdn} ${CSP_H.data} ${CSP_G} ${CSP_H.app} data:`,
+        `connect-src 'self' ${CSP_H.data} ${CSP_G} ${CSP_H.app}`,
+        `frame-src ${CSP_H.app} ${CSP_H.portal}`,
+        `worker-src blob:`,
+        `font-src 'self' ${CSP_H.cdn}`].join('; ') },
+    strict: { name:'Strict', blurb:"Pendo's strict example. No unsafe keywords; Pendo's inline styles carry a nonce (inlineStyleNonce). 'nonce-RANDOM' gets a fresh value on every page load.",
+      policy: [
+        `default-src https:`,
+        `script-src 'self' ${CSP_H.cdn} ${CSP_G} 'nonce-RANDOM'`,
+        `style-src 'self' ${CSP_G} 'nonce-RANDOM'`,
+        `img-src 'self' ${CSP_H.data} ${CSP_G} data:`,
+        `connect-src 'self' ${CSP_H.data} ${CSP_G}`,
+        `worker-src blob:`,
+        `font-src ${CSP_H.cdn}`,
+        `frame-src ${CSP_H.app}`,
+        `object-src 'none'`].join('; ') },
+    locked: { name:'Locked down', blurb:"default-src 'self' only. A common security-team policy written before Pendo was added: only the site's own files load.",
+      policy: "default-src 'self'; object-src 'none'" },
+    custom: { name:'Builder policy', blurb:'The Pendo-ready policy built from the features selected below.', policy:null },
+    client: { name:"Client's policy", blurb:"The policy pasted under Check a client's policy.", policy:null }
+  };
+  const CSP_DEFAULT_COLS = ['none', 'broad', 'strict', 'locked'];
+
+  // Rows of the matrix. Ids match the checks in csp-lab.html.
+  const CSP_CAPS = [
+    { id:'sdk',        live:true, name:'Web SDK loads',                       needs:'script-src cdn.pendo.io',                    loses:'Nothing in Pendo works: no analytics, guides or Resource Center.' },
+    { id:'events',     live:true, name:'Analytics events reach Pendo',        needs:'connect-src + img-src data.pendo.io',        loses:'Page views, clicks and track events never arrive.' },
+    { id:'guideFiles', name:'Guide content loads',                            needs:'connect-src content host',                   loses:"Guides can't load, so visitors never see them." },
+    { id:'guideCss',   name:'Guide styles and global CSS',                    needs:'style-src content host',                     loses:'Guides show up unstyled.' },
+    { id:'guideImg',   name:'Guide images',                                   needs:'img-src content host',                       loses:'Images in guides are broken.' },
+    { id:'badge',      name:'Default badge icons',                            needs:'img-src data:',                              loses:'Default badges are blank. Custom badge images still work.' },
+    { id:'inlineCss',  name:'Hover styles, RC carets, number scale',          needs:"style-src 'unsafe-inline' or a nonce",       loses:'Hover states, Resource Center carets and NPS number scales look broken.' },
+    { id:'code',       name:'Code blocks and RC integrations',                needs:"script-src 'unsafe-inline' 'unsafe-eval'",   loses:"Guides with custom code and Resource Center integrations don't run." },
+    { id:'vds',        name:'Visual Design Studio',                           needs:'app.pendo.io in script, connect, frame-src', loses:"Guides can't be built or edited on the live app." },
+    { id:'debugger',   name:'Pendo debugger',                                 needs:'script-src pendo-io-static, font-src cdn',   loses:"pendo.enableDebugging() can't open, which slows troubleshooting." },
+    { id:'replay',     name:'Session Replay worker',                          needs:'worker-src blob:',                           loses:'Replay capture runs on the page without its background worker.' },
+    { id:'portal',     name:'Listen ideas portal',                            needs:'frame-src portal.pendo.io',                  loses:"The ideas portal iframe won't open." },
+    { id:'video',      name:'Guide videos (YouTube)',                         needs:'frame-src www.youtube.com',                  loses:"Videos in guides won't play. Each video provider needs its own host." }
+  ];
+
+  const CSP_FEATURES = [
+    { id:'guides',   name:'Guides',                           note:'Content host for guide files, styles and images, plus data: badges' },
+    { id:'replay',   name:'Session Replay',                   note:'worker-src blob:' },
+    { id:'vds',      name:'Visual Design Studio',             note:'app.pendo.io' },
+    { id:'debugger', name:'Pendo debugger',                   note:'pendo-io-static bucket and font-src cdn.pendo.io' },
+    { id:'code',     name:'Code blocks and RC integrations',  note:"'unsafe-inline' and 'unsafe-eval' in script-src" },
+    { id:'portal',   name:'Listen ideas portal',              note:'portal.pendo.io' },
+    { id:'video',    name:'Guide videos (YouTube)',           note:'www.youtube.com' }
+  ];
+
+  const cspSaved = ccRead(CSP_SETTINGS_KEY) || {};
+  const cspState = {
+    cols: Array.isArray(cspSaved.cols) && cspSaved.cols.length === 4 ? cspSaved.cols.map(k => (CSP_PRESETS[k] && k !== 'client') ? k : 'locked') : CSP_DEFAULT_COLS.slice(),
+    features: Object.assign({ guides:true, replay:true, vds:true, debugger:true, code:false, portal:false, video:false }, cspSaved.features || {}),
+    styles: cspSaved.styles === 'unsafe' ? 'unsafe' : 'nonce',
+    region: cspSaved.region || 'us',
+    sub: /^\d+$/.test(cspSaved.sub || '') ? cspSaved.sub : CSP_SUB
+  };
+  let cspClientPolicy = '';            // pasted client policy: kept in memory only, never saved or sent
+  let cspStarted = false;
+  const cspRuns = [0, 0, 0, 0];
+  const cspResults = [null, null, null, null];
+  const cspTimers = [];
+  const cspSave = () => ccWrite(CSP_SETTINGS_KEY, { cols:cspState.cols, features:cspState.features, styles:cspState.styles, region:cspState.region, sub:cspState.sub });
+
+  // ---- policy helpers ----
+  function cspParse(p){
+    const m = new Map();
+    String(p || '').replace(/^\s*content-security-policy\s*:/i, '').split(';').map(s => s.trim()).filter(Boolean).forEach(d => {
+      const parts = d.split(/\s+/), k = parts.shift().toLowerCase();
+      if (!m.has(k)) m.set(k, parts);
+    });
+    return m;
+  }
+  const cspSerialize = (m) => Array.from(m).map(([k, v]) => [k].concat(v).join(' ')).join('; ');
+  const cspPretty = (p) => p ? p.split(/;\s*/).filter(Boolean).join(';\n') : 'No Content-Security-Policy header. Nothing is restricted.';
+
+  // Build a policy for the selected features: default-src 'self', plus what Pendo needs.
+  function cspBuild(region){
+    const H = cspHosts(region || cspState.region, cspState.sub || CSP_SUB), f = cspState.features;
+    const d = { 'script-src':["'self'"], 'style-src':["'self'"], 'img-src':["'self'"], 'connect-src':["'self'"], 'font-src':["'self'"], 'frame-src':[], 'worker-src':[] };
+    const add = (k, ...v) => v.forEach(x => { if (d[k].indexOf(x) === -1) d[k].push(x); });
+    add('script-src', H.cdn); add('connect-src', H.data); add('img-src', H.data);
+    if (f.guides){ ['script-src', 'style-src', 'img-src', 'connect-src'].forEach(k => add(k, H.bucket, H.content)); add('img-src', 'data:'); }
+    add('style-src', cspState.styles === 'nonce' ? "'nonce-RANDOM'" : "'unsafe-inline'");
+    if (f.code) add('script-src', "'unsafe-inline'", "'unsafe-eval'");
+    if (f.vds){ ['script-src', 'style-src', 'img-src', 'connect-src', 'frame-src'].forEach(k => add(k, H.app)); add('font-src', H.cdn); }
+    if (f.debugger){ add('script-src', H.static); add('font-src', H.cdn); }
+    if (f.replay) add('worker-src', 'blob:');
+    if (f.portal) add('frame-src', H.portal);
+    if (f.video) add('frame-src', 'https://www.youtube.com');
+    return ["default-src 'self'"].concat(Object.keys(d).filter(k => d[k].length).map(k => k + ' ' + d[k].join(' ')), ["object-src 'none'"]).join('; ');
+  }
+
+  // Does a source list already allow this source? Handles https://, wildcards and https:.
+  function cspCovers(list, src){
+    const norm = (x) => x.toLowerCase().replace(/^https?:\/\//, '').replace(/\/+$/, '');
+    const t = norm(src), isHost = src[0] !== "'" && !/:$/.test(src);
+    return list.some(x => {
+      const n = norm(x);
+      if (n === t) return true;
+      if (isHost && (x.toLowerCase() === 'https:' || x === '*')) return true;
+      if (isHost && n.indexOf('*.') === 0 && t.endsWith(n.slice(1))) return true;
+      return false;
+    });
+  }
+
+  // Add what the selected features need to the client's policy, keeping everything they have.
+  function cspMerge(client, required){
+    const C = cspParse(client), R = cspParse(required), out = new Map(C), adds = [], warns = [];
+    R.forEach((need, dir) => {
+      if (dir === 'default-src' || dir === 'object-src') return;
+      const own = C.get(dir), base = own ? own.slice() : (C.has('default-src') ? C.get('default-src').slice() : null);
+      if (!base) return;                                   // the client doesn't restrict this directive
+      const usesNonce = base.some(x => /^'(nonce|sha256|sha384|sha512)-/i.test(x));
+      const added = [];
+      need.forEach(src => {
+        if (src === "'self'") return;
+        if (src === "'nonce-RANDOM'"){
+          if (usesNonce || cspCovers(base, "'unsafe-inline'")) return;
+        }
+        if (src === "'unsafe-inline'" && usesNonce){
+          warns.push(dir === 'script-src'
+            ? "<code>script-src</code> uses a nonce or hash, so browsers ignore <code>'unsafe-inline'</code> there. Custom code blocks and RC integrations won't run unless the client drops the nonce."
+            : "<code>" + dir + "</code> uses a nonce or hash, so <code>'unsafe-inline'</code> is ignored. Pass that nonce to Pendo as <code>inlineStyleNonce</code> instead.");
+          return;
+        }
+        if (!cspCovers(base, src)){ base.push(src); added.push(src); }
+      });
+      if (added.length){ out.set(dir, base); adds.push({ dir, added, fromDefault: !own }); }
+    });
+    if (cspParse(client).has('script-src') && /'strict-dynamic'/.test(client))
+      warns.push("<code>'strict-dynamic'</code> is set, so browsers ignore host lists in <code>script-src</code>. The Pendo install snippet needs the client's nonce.");
+    return { policy: cspSerialize(out), adds, warns };
+  }
+
+  function cspPolicyFor(key){
+    if (key === 'custom') return cspBuild('us');            // live tests run against Balboa's US subscription
+    if (key === 'client') return cspClientPolicy.replace(/^\s*content-security-policy\s*:/i, '').replace(/\s+/g, ' ').trim();
+    return CSP_PRESETS[key].policy;
+  }
+  function cspLabUrl(i, key, run, standalone){
+    const pol = cspPolicyFor(key);
+    return 'csp-lab.html?col=' + i + '&run=' + run + '&preset=' + key
+      + '&label=' + encodeURIComponent(CSP_PRESETS[key].name)
+      + '&sub=' + encodeURIComponent(key === 'custom' ? cspState.sub : CSP_SUB)
+      + (standalone ? '&standalone=1' : '')
+      + (pol ? '#p=' + encodeURIComponent(pol) : '');
+  }
+
+  // ---- running the test pages ----
+  function cspStart(){
+    if (cspStarted) return;
+    cspStarted = true;
+    $('csp-frames').innerHTML = [0, 1, 2, 3].map(i =>
+      `<figure><figcaption id="csp-frame-cap-${i}"></figcaption><iframe id="csp-frame-${i}" title="CSP test page, column ${i + 1}"></iframe></figure>`).join('');
+    [0, 1, 2, 3].forEach(cspRun);
+  }
+  function cspRun(i){
+    if (!cspStarted) return;
+    const key = cspState.cols[i], run = ++cspRuns[i];
+    cspResults[i] = { status:'running', key };
+    $('csp-frame-cap-' + i).textContent = 'Column ' + (i + 1) + ': ' + CSP_PRESETS[key].name;
+    $('csp-frame-' + i).src = cspLabUrl(i, key, run);
+    clearTimeout(cspTimers[i]);
+    cspTimers[i] = setTimeout(() => {
+      if (cspRuns[i] === run && cspResults[i].status === 'running'){ cspResults[i] = { status:'timeout', key }; cspRenderAll(); }
+    }, 25000);
+    cspRenderAll();
+  }
+  window.addEventListener('message', (e) => {
+    const d = e.data;
+    if (!d || d.type !== 'csp-lab') return;
+    const i = d.col, frame = $('csp-frame-' + i);
+    if (!frame || e.source !== frame.contentWindow || d.run !== cspRuns[i]) return;   // stale or foreign message
+    clearTimeout(cspTimers[i]);
+    const blocked = CSP_CAPS.filter(c => d.results[c.id] && d.results[c.id].status === 'blocked').length;
+    cspResults[i] = { status:'done', key:d.preset, results:d.results, sdk:d.sdkVersion, ignored:d.ignored || [], blocked };
+    if (typeof window.handleCspPolicyTested === 'function') window.handleCspPolicyTested(d.preset, blocked, CSP_CAPS.length);
+    cspRenderAll();
+  });
+
+  // ---- rendering ----
+  function cspWorking(i){
+    const r = cspResults[i];
+    if (!r || r.status !== 'done') return null;
+    return CSP_CAPS.filter(c => r.results[c.id] && r.results[c.id].status === 'ok').length;
+  }
+  function cspRenderScore(){
+    const total = CSP_CAPS.length;
+    $('csp-score').innerHTML = cspState.cols.map((key, i) => {
+      const n = cspWorking(i), pct = n === null ? 0 : Math.round(n / total * 100);
+      const cls = n === null ? '' : (pct >= 85 ? '' : (pct >= 40 ? 'mid' : 'low'));
+      return `<li><strong>${esc(CSP_PRESETS[key].name)}</strong><span class="csp-meter"><span class="${cls}" data-pct="${pct}"></span></span><span class="n">${n === null ? '…' : n + ' / ' + total}</span></li>`;
+    }).join('');
+    // widths set from script so the markup carries no inline style attributes
+    document.querySelectorAll('#csp-score .csp-meter span').forEach(s => { s.style.width = s.dataset.pct + '%'; });
+  }
+  function cspCell(i, id){
+    const r = cspResults[i];
+    if (!r || r.status === 'running') return '<td><span class="csp-cell wait">Testing…</span></td>';
+    if (r.status === 'timeout') return '<td><span class="csp-cell unk">? No result</span><small>The test page didn\'t report back.</small></td>';
+    const res = r.results[id] || { status:'unknown', detail:'' };
+    const small = res.detail ? `<small>${esc(res.detail)}</small>` : '';
+    if (res.status === 'ok') return `<td><span class="csp-cell ok">✓ Works</span>${small}</td>`;
+    if (res.status === 'blocked') return `<td class="no"><span class="csp-cell no">✕ Blocked</span>${small}</td>`;
+    return `<td><span class="csp-cell unk">? Didn't load</span>${small}</td>`;
+  }
+  function cspRenderMatrix(){
+    const opts = (sel) => Object.keys(CSP_PRESETS).map(k =>
+      `<option value="${k}"${k === sel ? ' selected' : ''}${k === 'client' && !cspClientPolicy ? ' disabled' : ''}>${esc(CSP_PRESETS[k].name)}</option>`).join('');
+    const status = (i) => {
+      const r = cspResults[i];
+      if (!r || r.status === 'running') return '<span class="pill">Testing</span>';
+      if (r.status === 'timeout') return '<span class="pill wait">No result</span>';
+      return r.blocked ? `<span class="pill no">${r.blocked} blocked</span>` : '<span class="pill ok">All work</span>';
+    };
+    const head = '<thead><tr><th scope="col">Pendo feature</th>' + cspState.cols.map((key, i) =>
+      `<th scope="col"><label class="sr-only" for="csp-col-${i}">Policy for column ${i + 1}</label>
+        <select id="csp-col-${i}" data-col="${i}">${opts(key)}</select>
+        <div class="csp-colmeta">${status(i)}<a href="${esc(cspLabUrl(i, key, 0, true))}" target="_blank" rel="noopener" id="csp-open-${i}">Open ↗</a></div></th>`).join('') + '</tr></thead>';
+    const body = '<tbody>' + CSP_CAPS.map(c =>
+      `<tr><th scope="row" class="csp-cap"><strong>${esc(c.name)}<span class="mode ${c.live ? 'live' : 'probe'}">${c.live ? 'Live' : 'Probe'}</span></strong>
+        <code>${esc(c.needs)}</code><small>${esc(c.loses)}</small></th>${cspState.cols.map((k, i) => cspCell(i, c.id)).join('')}</tr>`).join('') + '</tbody>';
+    const foot = '<tfoot><tr><th scope="row">Features working</th>' + cspState.cols.map((k, i) => {
+      const n = cspWorking(i); return `<td>${n === null ? '…' : n + ' of ' + CSP_CAPS.length}</td>`;
+    }).join('') + '</tr></tfoot>';
+    $('csp-matrix').innerHTML = head + body + foot;
+  }
+  function cspRenderPolicies(){
+    $('csp-policies').innerHTML = cspState.cols.map((key, i) => {
+      const r = cspResults[i], ign = r && r.ignored && r.ignored.length
+        ? `<p><small>Not testable in a meta tag: ${esc(r.ignored.join(', '))}. Check these on the real site.</small></p>` : '';
+      return `<div class="csp-policy"><h4>Column ${i + 1}: ${esc(CSP_PRESETS[key].name)}</h4><p>${esc(CSP_PRESETS[key].blurb)}</p>${ign}
+        <pre class="csp-pre">${esc(cspPretty(cspPolicyFor(key)))}</pre>
+        <button class="btn ghost" type="button" data-copy-col="${i}"${cspPolicyFor(key) ? '' : ' disabled'}>Copy policy</button></div>`;
+    }).join('');
+  }
+  function cspRenderBuilder(){
+    $('csp-features').innerHTML = CSP_FEATURES.map(f => `
+      <div class="cc-row">
+        <div><strong>${f.name}</strong><span class="cc-ids">${esc(f.note)}</span></div>
+        <span class="switch"><input type="checkbox" data-feature="${f.id}" aria-label="${f.name}"${cspState.features[f.id] ? ' checked' : ''}><span></span></span>
+      </div>`).join('');
+    $('csp-region').value = cspState.region;
+    $('csp-styles').value = cspState.styles;
+    $('csp-sub').value = cspState.sub;
+    cspRenderBuilt();
+  }
+  function cspRenderBuilt(){
+    $('csp-built').textContent = cspPretty(cspBuild());
+    const notes = [];
+    if (cspState.styles === 'nonce') notes.push("Replace 'nonce-RANDOM' with a new random value on every page load, and pass the same value to pendo.initialize() as inlineStyleNonce.");
+    if (cspState.region !== 'us') notes.push("Testing uses Balboa's US subscription, so Test in column 4 checks the US version of this policy.");
+    $('csp-built-note').textContent = notes.join(' ');
+    cspRenderFix();
+  }
+  function cspRenderFix(){
+    const has = !!cspClientPolicy.trim();
+    $('csp-fix').hidden = !has;
+    if (!has) return;
+    const m = cspMerge(cspClientPolicy, cspBuild());
+    $('csp-warns').innerHTML = m.warns.map(w => `<p class="csp-warn">${w}</p>`).join('');
+    $('csp-fix-list').innerHTML = m.adds.length
+      ? m.adds.map(a => `<li>Add to <code>${esc(a.dir)}</code>${a.fromDefault ? ' (new directive, starting from default-src)' : ''}: ${a.added.map(s => '<code>' + esc(s) + '</code>').join(' ')}</li>`).join('')
+      : '<li>Nothing to add. This policy already allows what the selected features need.</li>';
+    $('csp-fixed').textContent = cspPretty(m.policy);
+  }
+  function cspRenderAll(){
+    if (!$('csp-matrix')) return;
+    cspRenderScore(); cspRenderMatrix(); cspRenderPolicies();
+  }
+
+  // ---- copy ----
+  function cspCopy(text){
+    const done = () => toast('Policy copied');
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(done, () => cspCopyFallback(text, done));
+    else cspCopyFallback(text, done);
+  }
+  function cspCopyFallback(text, done){
+    const t = document.createElement('textarea'); t.value = text; document.body.appendChild(t); t.select();
+    try { document.execCommand('copy'); done(); } catch(e){ toast("Couldn't copy. Select the text instead."); }
+    t.remove();
+  }
+
+  // ---- events ----
+  $('csp-matrix').addEventListener('change', (e) => {
+    const sel = e.target.closest('select[data-col]'); if (!sel) return;
+    const i = Number(sel.dataset.col);
+    cspState.cols[i] = sel.value; cspSave(); cspRun(i);
+  });
+  $('csp-policies').addEventListener('click', (e) => {
+    const b = e.target.closest('[data-copy-col]'); if (!b) return;
+    cspCopy(cspPolicyFor(cspState.cols[Number(b.dataset.copyCol)]));
+  });
+  $('csp-rerun').addEventListener('click', () => { if (!cspStarted) cspStart(); else [0, 1, 2, 3].forEach(cspRun); });
+  $('csp-reset-cols').addEventListener('click', () => {
+    cspState.cols = CSP_DEFAULT_COLS.slice(); cspSave();
+    if (cspStarted) [0, 1, 2, 3].forEach(cspRun); else cspRenderAll();
+  });
+  $('csp-features').addEventListener('change', (e) => {
+    const box = e.target.closest('input[data-feature]'); if (!box) return;
+    cspState.features[box.dataset.feature] = box.checked; cspSave(); cspRenderBuilt();
+    if (cspStarted) cspState.cols.forEach((k, i) => { if (k === 'custom') cspRun(i); });
+  });
+  $('csp-region').addEventListener('change', (e) => { cspState.region = e.target.value; cspSave(); cspRenderBuilt(); });
+  $('csp-styles').addEventListener('change', (e) => { cspState.styles = e.target.value; cspSave(); cspRenderBuilt(); });
+  $('csp-sub').addEventListener('input', (e) => {
+    const v = e.target.value.replace(/\D/g, ''); e.target.value = v;
+    cspState.sub = v || CSP_SUB; cspSave(); cspRenderBuilt();
+  });
+  $('csp-paste').addEventListener('input', (e) => { cspClientPolicy = e.target.value; cspRenderFix(); });
+  $('csp-sample').addEventListener('click', () => {
+    cspClientPolicy = "Content-Security-Policy: default-src 'self'; script-src 'self' https://cdn.example.com 'nonce-r4nd0m'; style-src 'self' 'unsafe-inline'; img-src 'self' data: https://images.example.com; connect-src 'self' https://api.example.com; frame-ancestors 'none'; object-src 'none'";
+    $('csp-paste').value = cspClientPolicy; cspRenderFix();
+  });
+  function cspTestIn4(key){
+    cspState.cols[3] = key; cspSave();
+    if (!cspStarted) cspStart(); else cspRun(3);
+    $('csp-matrix-section').scrollIntoView({ behavior:'smooth' });
+  }
+  $('csp-test-client').addEventListener('click', () => {
+    cspClientPolicy = $('csp-paste').value;
+    if (!cspClientPolicy.trim()){ toast('Paste a policy first'); $('csp-paste').focus(); return; }
+    cspTestIn4('client');
+  });
+  $('csp-test-built').addEventListener('click', () => cspTestIn4('custom'));
+  $('csp-copy-built').addEventListener('click', () => cspCopy(cspBuild()));
+  $('csp-copy-fixed').addEventListener('click', () => cspCopy(cspMerge(cspClientPolicy, cspBuild()).policy));
+
+  cspRenderBuilder();
+  cspRenderAll();
+
   // ---- nav ----
   $('menu-toggle').addEventListener('click', () => {
     const l = $('layout');
@@ -1063,6 +2293,31 @@
 
   function handleAnnouncement(action){
     balboaTrack('Explore Announcement ' + action, { sourcePage: 'Explore' });
+  }
+
+  // ---- Cookie Consent page ----
+  // Fires right after Pendo gets the new categories. If the visitor just rejected cookies,
+  // Pendo won't record this event once cookie consent is on in Pendo. That's the point of the demo.
+  // Send category IDs only, never anything about the person.
+  function handleConsentChange(action, tiers, source, model){
+    balboaTrack('Cookie Consent Updated', {
+      action: action,
+      categories: tiers.join(','),
+      consentSource: source === 'cmp' ? 'Third-party CMP' : 'Client banner',
+      consentModel: model === 'optin' ? 'Opt-in' : 'Opt-out',
+      sourcePage: currentRoute()
+    });
+  }
+
+  function handleConsentTestEvent(){
+    balboaTrack('Consent Test Event', { categories: ccEffectiveTiers().join(','), sourcePage: 'Consent' });
+  }
+
+  // ---- CSP Lab page ----
+  // Fires when a test column finishes. Sends the preset name only: a pasted client policy
+  // is reported as 'client' and its text never leaves the browser.
+  function handleCspPolicyTested(policy, blockedCount, featureCount){
+    balboaTrack('CSP Lab Policy Tested', { policy: policy, blockedCount: blockedCount, featureCount: featureCount, sourcePage: 'CSP' });
   }
 
   // Fires once when an anonymous visitor signs in (after pendo.identify()).
